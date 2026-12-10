@@ -1,16 +1,23 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router'
 import { useLang } from '../lib/i18n'
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, PHONE_DISPLAY, PHONE_DISPLAY_INTL, PHONE_TEL } from '../lib/content'
 import OrderModal from '../components/OrderModal'
 import PoweredByBand from '../components/PoweredByBand'
 import { OrderContext } from './order'
 
-/** Lets each part of a page rise into place the first time it is scrolled into view. */
+/**
+ * Lets each part of a page rise into place the first time it is scrolled into view.
+ * Runs again whenever the page or the language changes, so that parts React has
+ * built anew are picked up and never stay hidden.
+ */
 function useReveal(key: string) {
+  useLayoutEffect(() => {
+    if ('IntersectionObserver' in window) document.documentElement.classList.add('js')
+  }, [])
+
   useEffect(() => {
     if (!('IntersectionObserver' in window)) return
-    const root = document.documentElement
     const items = Array.from(document.querySelectorAll<HTMLElement>('.rv:not(.in), .pic:not(.in)'))
     const io = new IntersectionObserver(
       (entries) => {
@@ -24,24 +31,33 @@ function useReveal(key: string) {
       { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
     )
     items.forEach((el) => io.observe(el))
-    root.classList.add('js')
     return () => io.disconnect()
   }, [key])
 }
 
 export default function Layout() {
   const { t, lang, setLang } = useLang()
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
+  const arrival = useNavigationType()
   const [orderOpen, setOrderOpen] = useState(false)
   const openOrder = useCallback(() => setOrderOpen(true), [])
   const closeOrder = useCallback(() => setOrderOpen(false), [])
   const order = useMemo(() => ({ open: openOrder }), [openOrder])
 
+  // A link to a part of a page (/mind#kurs) goes to that part. Any other new page starts
+  // at the top, and going back or forward leaves the scroll position to the browser.
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
+    if (hash) {
+      const target = document.getElementById(decodeURIComponent(hash.slice(1)))
+      if (target) {
+        target.scrollIntoView()
+        return
+      }
+    }
+    if (arrival !== 'POP') window.scrollTo(0, 0)
+  }, [pathname, hash, arrival])
 
-  useReveal(pathname)
+  useReveal(`${pathname} ${lang}`)
 
   const phone = lang === 'en' ? PHONE_DISPLAY_INTL : PHONE_DISPLAY
   const links = [
@@ -90,7 +106,8 @@ export default function Layout() {
       <footer className="foot on-dark">
         <div className="wrap grid foot-top">
           <div className="foot-col">
-            <p className="name">{t.footer.tagline}</p>
+            <p className="name">Lion Paw</p>
+            <p>{t.footer.tagline}</p>
             <p>{t.footer.place}</p>
           </div>
           <ul className="foot-col">
@@ -117,9 +134,6 @@ export default function Layout() {
             </p>
           </div>
         </div>
-        <p className="wrap foot-word" aria-hidden="true">
-          Lion Paw
-        </p>
       </footer>
       <PoweredByBand />
 

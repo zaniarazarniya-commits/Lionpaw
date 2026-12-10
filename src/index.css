@@ -223,16 +223,35 @@ button { font: inherit; color: inherit; }
   overflow: hidden;
   background: var(--tile);
 }
-.pic > img, .pic > video {
+.pic > img, .film video {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: var(--pos, center);
 }
-.hero-film > video, .intro-film > video, .chapter-pic > video, .chapter-pic > img, .contact-logo > img {
+.chapter-pic > img, .contact-logo > img, .course-pic > img, .offer-pic > img, .group-label > img {
   position: absolute;
   inset: 0;
 }
-.chapter-pic > img { object-position: var(--pos, center); }
+
+/* A film fills its frame. The button in the corner pauses and plays it. */
+.film-frame { position: absolute; inset: 0; }
+.film-btn {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--tile);
+  cursor: pointer;
+}
+.film-btn svg { fill: currentColor; }
+.film-btn:focus-visible { outline-color: var(--tile); outline-offset: -6px; }
 .matte { padding: clamp(10px, 1.2vw, 18px); }
 .matte > .pic { height: 100%; }
 .cap { margin-top: 10px; }
@@ -341,56 +360,21 @@ button { font: inherit; color: inherit; }
 }
 .intro-film { grid-column: span 5; min-height: clamp(360px, 46vw, 680px); }
 
-/* ---------- home: the three parts ---------- */
-
-.row { margin-top: var(--gap); }
-.row:first-of-type { margin-top: 0; }
-.row-pic { grid-column: span 3; aspect-ratio: 1; }
-.row-pic .pic > img { object-position: var(--pos, center); }
-.row-main {
-  grid-column: span 5;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 32px;
-}
-.row-side {
-  grid-column: span 4;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 32px;
-}
-.row-side li + li { margin-top: 6px; }
-
 /* ---------- course ---------- */
 
 .course { padding: clamp(24px, 3.4vw, 56px) var(--pad); align-items: stretch; }
 .course-text {
-  grid-column: span 5;
+  grid-column: span 7;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 40px;
 }
 .course-facts li + li { margin-top: 4px; }
-.slices {
-  grid-column: span 7;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--gap);
-  min-height: clamp(300px, 36vw, 560px);
+.course-pic {
+  grid-column: span 5;
+  min-height: clamp(300px, 34vw, 520px);
 }
-.slice {
-  position: relative;
-  overflow: hidden;
-  background-image: var(--img);
-  background-size: calc(300% + 2 * var(--gap)) 100%;
-  background-repeat: no-repeat;
-}
-.slice:nth-child(1) { background-position: 0% 50%; }
-.slice:nth-child(2) { background-position: 50% 50%; }
-.slice:nth-child(3) { background-position: 100% 50%; }
 
 /* ---------- lists in bands ---------- */
 
@@ -406,6 +390,22 @@ button { font: inherit; color: inherit; }
 .bands > li + li { margin-top: var(--gap); }
 .bands .name { grid-column: span 5; }
 .bands .band-text { grid-column: span 7; }
+.bands.plain > li { display: block; }
+
+.offer { display: flex; flex-direction: column; gap: clamp(20px, 2.4vw, 36px); }
+.offer-pic { min-height: 320px; }
+.group-label { flex: 1; aspect-ratio: auto; min-height: 240px; margin-top: 0; }
+.side .group-label { aspect-ratio: auto; }
+.order-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding-block: clamp(28px, 3.4vw, 56px);
+}
+.order-film { min-height: clamp(300px, 30vw, 460px); }
+.texts { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
+.texts > * { margin-top: 0; }
 
 .range-side {
   grid-column: span 4;
@@ -413,8 +413,8 @@ button { font: inherit; color: inherit; }
   flex-direction: column;
   gap: 28px;
 }
-.range-side .pic { flex: 1; min-height: 360px; }
-.range-side .pic > img { position: absolute; inset: 0; }
+.range-side { position: sticky; top: var(--gap); align-self: start; }
+.range-side .pic { aspect-ratio: 7 / 10; }
 .range-list { grid-column: span 8; }
 .group + .group { margin-top: clamp(28px, 3vw, 48px); }
 .group-title { margin-bottom: 14px; }
@@ -532,21 +532,11 @@ button { font: inherit; color: inherit; }
   color: var(--tile);
   overflow: hidden;
 }
-.foot-top { padding-top: clamp(40px, 5vw, 80px); row-gap: 32px; }
+.foot-top { padding-block: clamp(40px, 5vw, 80px); row-gap: 32px; }
 .foot-col { grid-column: span 3; }
 .foot-col li + li { margin-top: 6px; }
 .foot-col a { text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: 5px; transition: text-decoration-color 0.25s var(--ease); }
 .foot-col a:hover { text-decoration-color: currentColor; }
-.foot-word {
-  margin-top: clamp(40px, 6vw, 96px);
-  font-size: clamp(5rem, 23.5vw, 27rem);
-  font-weight: 500;
-  line-height: 0.74;
-  letter-spacing: -0.045em;
-  white-space: nowrap;
-  margin-bottom: -0.085em;
-  color: var(--tile);
-}
 
 /* ---------- order dialog ---------- */
 
@@ -624,11 +614,13 @@ a:hover .drift > img, .drift:hover > img { transform: scale(1.04); }
   .hero-side { grid-column: 1 / -1; }
   .intro-text, .intro-film { grid-column: 1 / -1; }
   .intro-film { min-height: 0; aspect-ratio: 16 / 10; }
-  .row-pic { grid-column: span 4; }
-  .row-main { grid-column: span 8; }
-  .row-side { grid-column: 5 / -1; flex-direction: row; align-items: flex-end; }
-  .course-text, .slices { grid-column: 1 / -1; }
+  .course-text, .course-pic { grid-column: 1 / -1; }
+  .course-pic { min-height: 0; aspect-ratio: 16 / 10; }
+  .order-film { min-height: 0; aspect-ratio: 16 / 10; }
+  .group-label { min-height: 0; flex: none; }
+  .side .group-label { aspect-ratio: 16 / 9; }
   .range-side, .range-list { grid-column: 1 / -1; }
+  .range-side { position: static; }
   .range-side .pic { display: none; }
   .founder-pic { grid-column: span 5; }
   .contact-text { grid-column: span 8; }
@@ -651,10 +643,8 @@ a:hover .drift > img, .drift:hover > img { transform: scale(1.04); }
   .bar-lang { margin-left: 0; }
   .hero-film { aspect-ratio: 4 / 3; }
   .chap { grid-column: 1 / -1; min-height: 0; gap: 6px; }
-  .row-pic { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
-  .row-main, .row-side { grid-column: 1 / -1; }
-  .row-side { flex-direction: column; align-items: flex-start; }
-  .slices { min-height: 240px; }
+  .course-pic { aspect-ratio: 4 / 3; }
+  .offer-pic { aspect-ratio: 4 / 5; min-height: 0; }
   .bands .name, .bands .band-text { grid-column: 1 / -1; }
   .founder-pic, .founder-text { grid-column: 1 / -1; }
   .facts { grid-template-columns: 1fr; }

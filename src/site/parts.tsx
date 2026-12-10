@@ -36,41 +36,85 @@ interface FilmProps {
   label: string
   className?: string
   cover?: string
+  /** Which part of the film to keep in view when the frame crops it, as in object-position. */
+  pos?: string
 }
 
-/** A silent loop of Lion Paw's own footage. Stands still for visitors who ask for less motion. */
-export function Film({ src, poster, label, className = '', cover }: FilmProps) {
-  const ref = useRef<HTMLVideoElement>(null)
+/** True when the visitor has asked for less motion or to save data: films then wait for a press. */
+function holdsStill() {
+  const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+  return Boolean(saving) || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/**
+ * A silent loop of Lion Paw's own footage. It is fetched and played only while it is
+ * on screen, the button in its corner pauses it, and it waits for a press when the
+ * visitor has asked for less motion or to save data.
+ */
+export function Film({ src, poster, label, className = '', cover, pos }: FilmProps) {
+  const { t } = useLang()
+  const box = useRef<HTMLDivElement>(null)
+  const video = useRef<HTMLVideoElement>(null)
+  const [wanted, setWanted] = useState(() => !holdsStill())
+  const [seen, setSeen] = useState(() => !('IntersectionObserver' in window))
 
   useEffect(() => {
-    const video = ref.current
-    if (!video) return
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const apply = () => {
-      if (still.matches) video.pause()
-      else video.play().catch(() => {})
-    }
-    apply()
-    still.addEventListener('change', apply)
-    return () => still.removeEventListener('change', apply)
+    const el = box.current
+    if (!el || !('IntersectionObserver' in window)) return
+    const io = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting), { threshold: 0.1 })
+    io.observe(el)
+    return () => io.disconnect()
   }, [])
 
+  useEffect(() => {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const onChange = () => {
+      if (still.matches) setWanted(false)
+    }
+    still.addEventListener('change', onChange)
+    return () => still.removeEventListener('change', onChange)
+  }, [])
+
+  useEffect(() => {
+    const el = video.current
+    if (!el) return
+    if (wanted && seen) el.play().catch(() => {})
+    else el.pause()
+  }, [wanted, seen])
+
   return (
-    <div className={`pic ${className}`} style={cover ? ({ '--cover': cover } as CSSProperties) : undefined}>
-      <video ref={ref} poster={poster} muted loop playsInline preload="metadata" aria-label={label}>
-        <source src={src} type="video/mp4" />
-      </video>
+    <div
+      ref={box}
+      className={`pic film ${className}`}
+      style={{ ...(cover ? { '--cover': cover } : {}), ...(pos ? { '--pos': pos } : {}) } as CSSProperties}
+    >
+      <div className="film-frame" role="img" aria-label={label}>
+        <video ref={video} poster={poster} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1}>
+          <source src={src} type="video/mp4" />
+        </video>
+      </div>
+      <button
+        type="button"
+        className="film-btn"
+        aria-label={wanted ? t.film.pause : t.film.play}
+        onClick={() => setWanted((w) => !w)}
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+          {wanted ? <path d="M6 4h4v16H6zM14 4h4v16h-4z" /> : <path d="M7 4l13 8-13 8z" />}
+        </svg>
+      </button>
     </div>
   )
 }
 
 /** A list where every entry is a band: the name on the left, one sentence on the right. */
-export function Bands({ items }: { items: Item[] }) {
+export function Bands({ items, level = 3 }: { items: Item[]; level?: 3 | 4 }) {
+  const Name = level === 4 ? 'h4' : 'h3'
   return (
     <ul className="bands">
       {items.map((item, n) => (
-        <li key={item.name} className="rv" style={i(n % 4)}>
-          <h3 className="name">{item.name}</h3>
+        <li key={n} className="rv" style={i(n % 4)}>
+          <Name className="name">{item.name}</Name>
           <p className="band-text">{item.text}</p>
         </li>
       ))}
@@ -78,7 +122,7 @@ export function Bands({ items }: { items: Item[] }) {
   )
 }
 
-/** The eight-week course, on a gold field with one photograph cut across three tiles. */
+/** The eight-week course, on a gold field beside a photograph of a class. */
 export function Course() {
   const { t } = useLang()
   return (
@@ -95,8 +139,8 @@ export function Course() {
           </div>
           <div className="stack-l rv" style={i(2)}>
             <ul className="course-facts name">
-              {t.course.facts.map((f) => (
-                <li key={f}>{f}</li>
+              {t.course.facts.map((f, n) => (
+                <li key={n}>{f}</li>
               ))}
             </ul>
             <a className="btn" href={`tel:${PHONE_TEL}`}>
@@ -104,16 +148,15 @@ export function Course() {
             </a>
           </div>
         </div>
-        <div
-          className="slices"
-          role="img"
-          aria-label={t.course.alt}
-          style={{ '--img': 'url(/media/beach-wide.jpg)' } as CSSProperties}
-        >
-          <div className="slice pic" style={{ ...i(0), '--cover': 'var(--gold)' } as CSSProperties} />
-          <div className="slice pic" style={{ ...i(1), '--cover': 'var(--gold)' } as CSSProperties} />
-          <div className="slice pic" style={{ ...i(2), '--cover': 'var(--gold)' } as CSSProperties} />
-        </div>
+        <Pic
+          className="course-pic"
+          src="/media/jonas-teaching.jpg"
+          alt={t.pics.teaching}
+          width={731}
+          height={653}
+          cover="var(--gold)"
+          style={{ ['--pos' as string]: '56% 50%' }}
+        />
       </div>
     </section>
   )
@@ -183,31 +226,25 @@ const RING = 2 * Math.PI * 90
 /** One minute of sitting still: a ring that fills, and the breath counted in and out. */
 export function MinuteSit() {
   const { t } = useLang()
-  const [state, setState] = useState<'idle' | 'running' | 'done'>('idle')
+  const [started, setStarted] = useState(false)
   const [elapsed, setElapsed] = useState(0)
+  const done = elapsed >= MINUTE
+  const running = started && !done
+  const state = running ? 'running' : done ? 'done' : 'idle'
 
   useEffect(() => {
-    if (state !== 'running') return
-    const id = window.setInterval(() => {
-      setElapsed((s) => {
-        if (s + 1 >= MINUTE) {
-          window.clearInterval(id)
-          setState('done')
-          return MINUTE
-        }
-        return s + 1
-      })
-    }, 1000)
+    if (!running) return
+    const id = window.setInterval(() => setElapsed((s) => Math.min(s + 1, MINUTE)), 1000)
     return () => window.clearInterval(id)
-  }, [state])
+  }, [running])
 
   const start = () => {
     setElapsed(0)
-    setState('running')
+    setStarted(true)
   }
   const stop = () => {
     setElapsed(0)
-    setState('idle')
+    setStarted(false)
   }
 
   const breathingIn = Math.floor(elapsed / BREATH) % 2 === 0
