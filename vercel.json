@@ -1,3 +1,7 @@
 {
-  "rewrites": [{ "source": "/((?!assets/|media/|images/|fonts/).*)", "destination": "/index.html" }]
+  "redirects": [{ "source": "/body", "destination": "/roots", "permanent": false }],
+  "rewrites": [
+    { "source": "/roots", "destination": "/roots/index.html" },
+    { "source": "/((?!assets/|media/|images/|videos/|fonts/|roots/).*)", "destination": "/index.html" }
+  ]
 }

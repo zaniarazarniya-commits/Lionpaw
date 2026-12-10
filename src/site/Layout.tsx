@@ -1,10 +1,8 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router'
 import { useLang } from '../lib/i18n'
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, PHONE_DISPLAY, PHONE_DISPLAY_INTL, PHONE_TEL } from '../lib/content'
-import OrderModal from '../components/OrderModal'
 import PoweredByBand from '../components/PoweredByBand'
-import { OrderContext } from './order'
 
 /**
  * Lets each part of a page rise into place the first time it is scrolled into view.
@@ -39,10 +37,6 @@ export default function Layout() {
   const { t, lang, setLang } = useLang()
   const { pathname, hash } = useLocation()
   const arrival = useNavigationType()
-  const [orderOpen, setOrderOpen] = useState(false)
-  const openOrder = useCallback(() => setOrderOpen(true), [])
-  const closeOrder = useCallback(() => setOrderOpen(false), [])
-  const order = useMemo(() => ({ open: openOrder }), [openOrder])
 
   // A link to a part of a page (/mind#kurs) goes to that part. Any other new page starts
   // at the top, and going back or forward leaves the scroll position to the browser.
@@ -62,19 +56,18 @@ export default function Layout() {
   const phone = lang === 'en' ? PHONE_DISPLAY_INTL : PHONE_DISPLAY
   const links = [
     { to: '/mind', label: 'Mind' },
-    { to: '/body', label: 'Body' },
     { to: '/spirit', label: 'Spirit' },
     { to: '/jonas', label: t.nav.founder },
   ]
 
   return (
-    <OrderContext.Provider value={order}>
+    <>
       <a className="skip" href="#main">
         {lang === 'en' ? 'Skip to content' : 'Hoppa till innehållet'}
       </a>
 
       <header className="wrap grid bar">
-        <Link to="/" className="bar-logo" aria-label={t.nav.home}>
+        <Link to="/zen" className="bar-logo" aria-label={t.nav.home}>
           <img src="/media/logo.webp" alt="" width={44} height={44} />
           <span>Lion Paw</span>
         </Link>
@@ -94,9 +87,10 @@ export default function Layout() {
             {t.nav.other}
           </button>
         </nav>
-        <button type="button" className="btn bar-order" onClick={openOrder}>
-          {t.nav.order}
-        </button>
+        {/* Roots & Herbs is the earlier site, a page of its own: an ordinary link. */}
+        <a className="btn bar-order" href="/roots">
+          Roots &amp; Herbs
+        </a>
       </header>
 
       <main id="main">
@@ -116,6 +110,12 @@ export default function Layout() {
                 <Link to={l.to}>{l.label}</Link>
               </li>
             ))}
+            <li>
+              <a href="/roots">Roots &amp; Herbs</a>
+            </li>
+            <li>
+              <Link to="/">{t.nav.start}</Link>
+            </li>
           </ul>
           <ul className="foot-col">
             <li>
@@ -136,8 +136,6 @@ export default function Layout() {
         </div>
       </footer>
       <PoweredByBand />
-
-      <OrderModal open={orderOpen} onClose={closeOrder} />
-    </OrderContext.Provider>
+    </>
   )
 }

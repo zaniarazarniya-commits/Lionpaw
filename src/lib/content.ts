@@ -28,26 +28,33 @@ export interface Content {
   meta: {
     home: string
     mind: string
-    body: string
     spirit: string
     founder: string
     description: string
   }
   nav: {
     founder: string
-    order: string
     other: string
     otherLabel: string
     home: string
     menu: string
+    start: string
   }
-  order: { heading: string; body: string; hint: string; close: string }
+  /** The first page, where the visitor chooses between the two sites. */
+  choose: {
+    title: string
+    description: string
+    go: string
+    pause: string
+    play: string
+    roots: { lead: string; list: string[] }
+    zen: { lead: string; list: string[] }
+  }
   home: {
     lead: string
     courseLink: string
     tiles: Record<Chapter, string>
     intro: { heading: string; statement: string; text: string }
-    range: { heading: string; text: string; link: string }
     founder: { heading: string; text: string; link: string }
   }
   /** What each photograph and film shows, for visitors who cannot see it. */
@@ -85,13 +92,6 @@ export interface Content {
     }
     training: { heading: string; text: string; items: string[] }
   }
-  body: {
-    lead: string
-    products: { heading: string; text: string; groups: ProductGroup[] }
-    labels: { alts: [string, string, string] }
-    order: { heading: string; text: string }
-    note: string
-  }
   spirit: {
     lead: string
     themes: { heading: string; items: Item[] }
@@ -110,9 +110,8 @@ export interface Content {
 
 const sv: Content = {
   meta: {
-    home: 'Lion Paw i Lysekil: mind, body, spirit',
+    home: 'Zen & Mindfulness: meditation och kurser i Lysekil | Lion Paw',
     mind: 'Mind: meditation och mindfulness | Lion Paw',
-    body: 'Body: roots tonics, örter och sjömossa | Lion Paw',
     spirit: 'Spirit: zen, rastafari och växtkunskap | Lion Paw',
     founder: 'Jonas Risp, grundare | Lion Paw',
     description:
@@ -120,17 +119,27 @@ const sv: Content = {
   },
   nav: {
     founder: 'Jonas',
-    order: 'Beställ',
     other: 'English',
     otherLabel: 'Switch to English',
-    home: 'Lion Paw, till startsidan',
+    home: 'Lion Paw, till Zen & Mindfulness',
     menu: 'Meny',
+    start: 'Till valsidan',
   },
-  order: {
-    heading: 'Beställ per telefon',
-    body: 'Ring så hjälper Jonas dig med din beställning.',
-    hint: 'Tryck på numret för att ringa.',
-    close: 'Stäng',
+  choose: {
+    title: 'Lion Paw i Lysekil: Roots & Herbs och Zen & Mindfulness',
+    description:
+      'Lion Paw i Lysekil har två delar. Roots & Herbs: roots tonics, örter och sjömossa. Zen & Mindfulness: meditation, kurser och texter om ett medvetet liv.',
+    go: 'Gå in',
+    pause: 'Pausa filmerna',
+    play: 'Spela filmerna',
+    roots: {
+      lead: 'Roots tonics, örter och sjömossa. Gjorda i Lysekil med örtkunskap från Jamaica.',
+      list: ['Produkter', 'Ingredienser', 'Vår story'],
+    },
+    zen: {
+      lead: 'Meditation, kurser och texter om ett medvetet liv. Med Jonas Risp i Lysekil.',
+      list: ['Kurser och pass', 'Mind', 'Spirit', 'Jonas'],
+    },
   },
   home: {
     lead: 'Lion Paw i Lysekil: meditation, roots tonics och texter om ett medvetet liv.',
@@ -145,11 +154,6 @@ const sv: Content = {
       statement:
         'Lion Paw började med roots tonics, långsamt bryggda på örter. I dag är det tre delar: meditation för sinnet, örtdrycker för kroppen och tankar om hur man vill leva.',
       text: 'Bryggtraditionen kommer från Jamaica, där roots tonics görs på rötter, bark och örter. Stillheten kommer från zen. Allt görs i liten skala i Lysekil på västkusten.',
-    },
-    range: {
-      heading: 'Ur sortimentet',
-      text: 'Roots tonics, örter och sjömossa. Beställ per telefon.',
-      link: 'Se hela sortimentet',
     },
     founder: {
       heading: 'Jonas bakom Lion Paw',
@@ -212,53 +216,6 @@ const sv: Content = {
         'Tai chi',
       ],
     },
-  },
-  body: {
-    lead: 'Roots tonics, örter och sjömossa. Tillverkat av Lion Paw i Lysekil, efter jamaicansk tradition.',
-    products: {
-      heading: 'Sortimentet',
-      text: 'Fråga efter storlek, pris och vad som finns hemma när du ringer.',
-      groups: [
-        {
-          title: 'Roots tonics',
-          items: [
-            { name: 'Roots Tonic 9 Herbs', text: 'Nio örter efter jamaicansk tradition. Naturligt fermenterad, 200 ml.' },
-            { name: 'Damiana Tonic', text: 'Damiana, vatten, ingefära, kardemumma, muskotnöt, kanel och vanilj.' },
-            { name: 'Green Queen Tonic', text: 'Fråga efter innehållet när du ringer.' },
-            { name: 'Fermenta Femina', text: 'Fermenterad örttonic med hallonblad, rödklöver och daggkåpa, smaksatt med ingefära, kardemumma och kanel. 200 ml.' },
-          ],
-        },
-        {
-          title: 'Örter',
-          items: [
-            { name: 'Prunus Africana', text: 'Bark av afrikanskt körsbärsträd, i kapslar.' },
-            { name: 'Mulondo', text: 'Roten Mondia whitei, i kapslar.' },
-            { name: 'Ringblomssalva', text: 'Salva på ringblomma.' },
-            { name: 'Jamaican Chewstick Toothpaste', text: 'Tandkräm med jamaicansk chewstick.' },
-          ],
-        },
-        {
-          title: 'Sjömossa',
-          items: [
-            { name: 'Golden Sea Moss Gel', text: 'Gel på gyllene sjömossa.' },
-            { name: 'Purple Sea Moss Gel', text: 'Gel på lila sjömossa.' },
-            { name: 'Jamaican Sea Moss', text: 'Vildskördad sjömossa från Jamaica.' },
-          ],
-        },
-      ],
-    },
-    labels: {
-      alts: [
-        'Etiketten till Damiana Roots Tonic med innehållsförteckning',
-        'Etiketten till Fermenta Femina, en akvarell av berg och granar i dimma',
-        'Etiketten till Irish Seamoss Golden',
-      ],
-    },
-    order: {
-      heading: 'Så beställer du',
-      text: 'Ring Jonas och säg vad du vill ha. Du kan också skriva på Instagram.',
-    },
-    note: 'Kosttillskott ersätter inte en varierad kost. Gravida och ammande bör rådgöra med läkare först.',
   },
   spirit: {
     lead: 'Texter om zen, rastafari, växtkunskap och att leva medvetet.',
@@ -324,9 +281,8 @@ const sv: Content = {
 
 const en: Content = {
   meta: {
-    home: 'Lion Paw in Lysekil: mind, body, spirit',
+    home: 'Zen & Mindfulness: meditation and courses in Lysekil | Lion Paw',
     mind: 'Mind: meditation and mindfulness | Lion Paw',
-    body: 'Body: roots tonics, herbs and sea moss | Lion Paw',
     spirit: 'Spirit: Zen, Rastafari and plant knowledge | Lion Paw',
     founder: 'Jonas Risp, founder | Lion Paw',
     description:
@@ -334,17 +290,27 @@ const en: Content = {
   },
   nav: {
     founder: 'Jonas',
-    order: 'Order',
     other: 'Svenska',
     otherLabel: 'Byt till svenska',
-    home: 'Lion Paw, to the start page',
+    home: 'Lion Paw, to Zen & Mindfulness',
     menu: 'Menu',
+    start: 'To the first page',
   },
-  order: {
-    heading: 'Order by phone',
-    body: 'Call and Jonas will help you with your order.',
-    hint: 'Tap the number to call.',
-    close: 'Close',
+  choose: {
+    title: 'Lion Paw in Lysekil: Roots & Herbs and Zen & Mindfulness',
+    description:
+      'Lion Paw in Lysekil, Sweden, has two parts. Roots & Herbs: roots tonics, herbs and sea moss. Zen & Mindfulness: meditation, courses and writing on conscious living.',
+    go: 'Enter',
+    pause: 'Pause the films',
+    play: 'Play the films',
+    roots: {
+      lead: 'Roots tonics, herbs and sea moss. Made in Lysekil, Sweden, with herbal knowledge from Jamaica.',
+      list: ['Products', 'Ingredients', 'Our story'],
+    },
+    zen: {
+      lead: 'Meditation, courses and writing on conscious living. With Jonas Risp in Lysekil, Sweden.',
+      list: ['Courses and sessions', 'Mind', 'Spirit', 'Jonas'],
+    },
   },
   home: {
     lead: 'Lion Paw in Lysekil, Sweden: meditation, roots tonics and writing on conscious living.',
@@ -359,11 +325,6 @@ const en: Content = {
       statement:
         'Lion Paw began with roots tonics, slowly brewed with herbs. Today it has three parts: meditation for the mind, herbal drinks for the body and thoughts on how to live.',
       text: 'The brewing tradition comes from Jamaica, where roots tonics are made from roots, bark and herbs. The stillness comes from Zen. Everything is made on a small scale in Lysekil on the Swedish west coast.',
-    },
-    range: {
-      heading: 'From the range',
-      text: 'Roots tonics, herbs and sea moss. Order by phone.',
-      link: 'See the whole range',
     },
     founder: {
       heading: 'Jonas behind Lion Paw',
@@ -426,53 +387,6 @@ const en: Content = {
         'Tai chi',
       ],
     },
-  },
-  body: {
-    lead: 'Roots tonics, herbs and sea moss. Made by Lion Paw in Lysekil, in the Jamaican tradition.',
-    products: {
-      heading: 'The range',
-      text: 'Ask about size, price and what is in stock when you call.',
-      groups: [
-        {
-          title: 'Roots tonics',
-          items: [
-            { name: 'Roots Tonic 9 Herbs', text: 'Nine herbs in the Jamaican tradition. Naturally fermented, 200 ml.' },
-            { name: 'Damiana Tonic', text: 'Damiana, water, ginger, cardamom, nutmeg, cinnamon and vanilla.' },
-            { name: 'Green Queen Tonic', text: 'Ask about the ingredients when you call.' },
-            { name: 'Fermenta Femina', text: 'Fermented herbal tonic with raspberry leaf, red clover and lady’s mantle, flavoured with ginger, cardamom and cinnamon. 200 ml.' },
-          ],
-        },
-        {
-          title: 'Herbs',
-          items: [
-            { name: 'Prunus Africana', text: 'African cherry bark, in capsules.' },
-            { name: 'Mulondo', text: 'The root Mondia whitei, in capsules.' },
-            { name: 'Calendula salve', text: 'A salve made with calendula.' },
-            { name: 'Jamaican Chewstick Toothpaste', text: 'Toothpaste with Jamaican chewstick.' },
-          ],
-        },
-        {
-          title: 'Sea moss',
-          items: [
-            { name: 'Golden Sea Moss Gel', text: 'Gel made from golden sea moss.' },
-            { name: 'Purple Sea Moss Gel', text: 'Gel made from purple sea moss.' },
-            { name: 'Jamaican Sea Moss', text: 'Wild-harvested sea moss from Jamaica.' },
-          ],
-        },
-      ],
-    },
-    labels: {
-      alts: [
-        'The label of Damiana Roots Tonic, with its list of ingredients',
-        'The label of Fermenta Femina, a watercolour of hills and spruces in mist',
-        'The label of Irish Seamoss Golden',
-      ],
-    },
-    order: {
-      heading: 'How to order',
-      text: 'Call Jonas and say what you would like. You can also write on Instagram.',
-    },
-    note: 'Food supplements do not replace a varied diet. If you are pregnant or breastfeeding, talk to a doctor first.',
   },
   spirit: {
     lead: 'Writing on Zen, Rastafari, plant knowledge and living consciously.',

@@ -229,7 +229,7 @@ button { font: inherit; color: inherit; }
   object-fit: cover;
   object-position: var(--pos, center);
 }
-.chapter-pic > img, .contact-logo > img, .course-pic > img, .offer-pic > img, .group-label > img {
+.chapter-pic > img, .contact-logo > img, .course-pic > img, .offer-pic > img {
   position: absolute;
   inset: 0;
 }
@@ -394,29 +394,8 @@ button { font: inherit; color: inherit; }
 
 .offer { display: flex; flex-direction: column; gap: clamp(20px, 2.4vw, 36px); }
 .offer-pic { min-height: 320px; }
-.group-label { flex: 1; aspect-ratio: auto; min-height: 240px; margin-top: 0; }
-.side .group-label { aspect-ratio: auto; }
-.order-text {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 40px;
-  padding-block: clamp(28px, 3.4vw, 56px);
-}
-.order-film { min-height: clamp(300px, 30vw, 460px); }
 .texts { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
 .texts > * { margin-top: 0; }
-
-.range-side {
-  grid-column: span 4;
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
-.range-side .pic { aspect-ratio: 7 / 10; }
-.range-list { grid-column: span 8; }
-.group + .group { margin-top: clamp(28px, 3vw, 48px); }
-.group-title { margin-bottom: 14px; }
 
 .side {
   grid-column: span 4;
@@ -475,9 +454,6 @@ button { font: inherit; color: inherit; }
 }
 .chapter-pic { grid-column: span 5; min-height: 320px; }
 
-.label-pic { aspect-ratio: 3 / 4; }
-.label-pic > img { object-fit: contain; padding: clamp(14px, 2vw, 32px); }
-.label-pic.fill > img { object-fit: cover; padding: 0; }
 
 .shot { aspect-ratio: 4 / 5; }
 .shot--wide { aspect-ratio: 16 / 9; }
@@ -537,40 +513,6 @@ button { font: inherit; color: inherit; }
 .foot-col a { text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: 5px; transition: text-decoration-color 0.25s var(--ease); }
 .foot-col a:hover { text-decoration-color: currentColor; }
 
-/* ---------- order dialog ---------- */
-
-.dialog-back {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--m);
-  background: rgba(22, 32, 26, 0.72);
-}
-.dialog {
-  position: relative;
-  width: min(100%, 460px);
-  background: var(--tile);
-  color: var(--ink);
-  padding: clamp(28px, 5vw, 48px);
-}
-.dialog-close {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 48px;
-  height: 48px;
-  border: 0;
-  background: none;
-  font-size: var(--s-lead);
-  line-height: 1;
-  cursor: pointer;
-}
-.stripes { display: flex; width: 96px; height: 10px; margin-bottom: 24px; }
-.stripes span { flex: 1; }
-
 /* ---------- motion ---------- */
 
 .js .rv {
@@ -615,11 +557,6 @@ a:hover .drift > img, .drift:hover > img { transform: scale(1.04); }
   .intro-film { min-height: 0; aspect-ratio: 16 / 10; }
   .course-text, .course-pic { grid-column: 1 / -1; }
   .course-pic { min-height: 0; aspect-ratio: 16 / 10; }
-  .order-film { min-height: 0; aspect-ratio: 16 / 10; }
-  .group-label { min-height: 0; flex: none; }
-  .side .group-label { aspect-ratio: 16 / 9; }
-  .range-side, .range-list { grid-column: 1 / -1; }
-  .range-side .pic { display: none; }
   .founder-pic { grid-column: span 5; }
   .contact-text { grid-column: span 8; }
   .chapter-title { grid-column: 1 / -1; min-height: 44vh; }
@@ -653,4 +590,311 @@ a:hover .drift > img, .drift:hover > img { transform: scale(1.04); }
   .sit-ring { margin-top: 24px; width: min(100%, 300px); }
   .foot-col { grid-column: 1 / -1; }
   .actions .btn { width: 100%; }
+}
+
+/* ------------------------------------------------------------------
+   The first page: two ways in.
+   Left is Roots & Herbs in the look of the earlier site (the jungle film,
+   Playfair Display, cream and gold). Right is Zen & Mindfulness in the new
+   look (the beach film, a paper tile, Literata). The seam between them is
+   --split, in per cent from the left, and follows the mouse (Choose.tsx).
+   --*-open runs from -1 (pushed aside) to 1 (fully open), --*-more from 0 to 1.
+   ------------------------------------------------------------------ */
+
+.ch {
+  --split: 50;
+  --roots-open: 0;
+  --zen-open: 0;
+  --roots-more: 0;
+  --zen-more: 0;
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  background: var(--ink);
+}
+
+.ch-pane {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: block;
+  overflow: hidden;
+  text-decoration: none;
+  cursor: pointer;
+}
+.ch-roots { left: 0; width: calc(var(--split) * 1%); --open: var(--roots-open); --more: var(--roots-more); }
+.ch-zen { right: 0; width: calc((100 - var(--split)) * 1%); --open: var(--zen-open); --more: var(--zen-more); }
+.ch-pane:focus-visible { outline: none; }
+.ch-pane:focus-visible .ch-go { outline: 3px solid currentColor; outline-offset: 4px; }
+
+/* Each film is as wide as its side can open, and is held at the outer edge:
+   opening a side uncovers more of the film instead of stretching it. */
+.ch-film {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 72vw;
+  background: var(--ink);
+}
+.ch-roots .ch-film { left: 0; }
+/* The beach film is wider, so that the person on the sand sits clear of the tile. */
+.ch-zen .ch-film { right: 0; width: 90vw; }
+.ch-film video {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+.ch-roots .ch-film video { object-position: 40% 50%; }
+.ch-zen .ch-film video { object-position: 95% 50%; }
+.going .ch-film { width: 100vw; transition: width 0.4s var(--ease); }
+
+/* A flat, neutral veil: it keeps the cream type readable on the jungle, and
+   dims the side that is being pushed aside. */
+.ch-shade { position: absolute; inset: 0; pointer-events: none; }
+.ch-roots .ch-shade {
+  background: #1d150a;
+  opacity: calc(0.42 - var(--open) * 0.12);
+}
+.ch-zen .ch-shade {
+  background: var(--ink);
+  opacity: calc(max(0, var(--open) * -1) * 0.38);
+}
+
+.ch-body { position: absolute; display: flex; flex-direction: column; }
+.ch-go { display: block; white-space: nowrap; }
+.ch-more {
+  overflow: hidden;
+  max-height: calc(var(--more) * var(--more-h, 11rem));
+  opacity: var(--more);
+}
+
+/* Roots & Herbs: the earlier site's look. */
+.ch-roots .ch-body {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  min-width: 32vw;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 96px var(--pad) 72px;
+  color: #f5f1e6;
+  font-family: 'Playfair Display', Georgia, serif;
+}
+.ch-roots .ch-title {
+  font-family: inherit;
+  font-weight: 900;
+  font-size: clamp(2.75rem, 5.6vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+.ch-roots .ch-lead {
+  width: min(26vw, 25rem);
+  margin-top: clamp(16px, 1.8vw, 28px);
+  color: #e8d4a0;
+  font-style: italic;
+  font-size: var(--s-lead);
+  line-height: 1.35;
+}
+.ch-pics {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding-top: clamp(16px, 1.8vw, 28px);
+}
+.ch-pics img { width: clamp(64px, 6.2vw, 96px); height: auto; aspect-ratio: 1; object-fit: cover; }
+.ch-roots .ch-list {
+  padding-top: 14px;
+  font-size: var(--s-body);
+  line-height: 1.4;
+}
+.ch-roots .ch-go {
+  margin-top: clamp(20px, 2.2vw, 36px);
+  padding: 13px 30px;
+  border-radius: 999px;
+  background: #c9a227;
+  color: #2b3614;
+  font-weight: 600;
+  font-size: var(--s-body);
+  line-height: 1.2;
+  transition: transform 0.25s var(--ease);
+}
+
+/* Zen & Mindfulness: the new look. A paper tile in the outer corner. */
+.ch-zen .ch-body {
+  right: 0;
+  bottom: 0;
+  width: min(30vw, 30rem);
+  align-items: flex-start;
+  padding: var(--pad);
+  background: var(--tile);
+  color: var(--ink);
+}
+.ch-zen .ch-title {
+  font-weight: 500;
+  font-size: clamp(2.25rem, 4.1vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.ch-zen .ch-lead {
+  margin-top: clamp(14px, 1.6vw, 24px);
+  font-size: var(--s-lead);
+  line-height: 1.35;
+}
+.ch-zen .ch-more { align-self: stretch; --more-h: 16rem; }
+.ch-zen .ch-list { padding-top: clamp(14px, 1.6vw, 24px); }
+.ch-zen .ch-list > li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--paper);
+  font-weight: 500;
+  line-height: 1.2;
+}
+.ch-zen .ch-list img { width: 44px; height: 44px; object-fit: cover; }
+.ch-zen .ch-list > li + li { margin-top: 4px; }
+.ch-zen .ch-go {
+  margin-top: clamp(18px, 2vw, 32px);
+  padding: 14px 28px;
+  background: var(--ink);
+  color: var(--tile);
+  font-weight: 500;
+  line-height: 1.2;
+  transition: transform 0.25s var(--ease);
+}
+.ch-pane:hover .ch-go { transform: translateY(-2px); }
+.ch-pane:active .ch-go { transform: translateY(1px); }
+
+/* Above both sides: the name in the middle, the language in the corner. */
+.ch-top { position: absolute; inset: 0 0 auto 0; z-index: 3; height: 0; }
+.ch-brand {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 22px 8px 14px;
+  background: var(--tile);
+  color: var(--ink);
+  font-size: var(--s-lead);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.ch-brand img { width: 48px; height: 48px; object-fit: contain; }
+.ch-lang {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-height: 48px;
+  padding: 8px 20px;
+  border: 0;
+  background: var(--tile);
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 0.25s var(--ease);
+}
+.ch-lang:hover { text-decoration-color: currentColor; }
+.ch-pause {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: var(--ink);
+  color: var(--tile);
+  cursor: pointer;
+}
+.ch-pause svg { fill: currentColor; }
+.ch-pause:focus-visible { outline-color: var(--tile); outline-offset: -6px; }
+.going .ch-top, .going .ch-pause { opacity: 0; transition: opacity 0.2s linear; }
+
+/* The page arrives: each side's words rise into place, the left a beat before the right. */
+@keyframes ch-rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ch-drop {
+  from { opacity: 0; transform: translate(-50%, -16px); }
+  to { opacity: 1; transform: translateX(-50%); }
+}
+@keyframes ch-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ch-settle {
+  from { transform: scale(1.06); }
+  to { transform: none; }
+}
+.ch-title, .ch-lead, .ch-go { animation: ch-rise 0.8s var(--ease) both; }
+.ch-lead { animation-delay: 0.08s; }
+.ch-go { animation-delay: 0.16s; }
+.ch-zen .ch-body { animation: ch-rise 0.8s var(--ease) 0.12s both; }
+.ch-zen .ch-title { animation-delay: 0.2s; }
+.ch-zen .ch-lead { animation-delay: 0.28s; }
+.ch-zen .ch-go { animation-delay: 0.36s; }
+.ch-film video { animation: ch-settle 1.6s var(--ease) both; }
+.ch-brand { animation: ch-drop 0.7s var(--ease) both; }
+.ch-lang, .ch-pause { animation: ch-in 0.6s linear 0.4s both; }
+
+/* A low window (a small laptop): tighter, so an open side still fits. */
+@media (min-width: 821px) and (max-height: 760px) {
+  .ch-roots .ch-body { padding: 72px var(--pad) 56px; }
+  .ch-roots .ch-title { font-size: clamp(2.5rem, 9.5vh, 4.5rem); }
+  .ch-zen .ch-title { font-size: clamp(2.25rem, 7.4vh, 3.5rem); }
+  .ch-lead { font-size: 1.25rem !important; }
+  .ch-pics img { width: 64px; }
+  .ch-zen .ch-list img { width: 36px; height: 36px; }
+}
+
+/* A touch screen has no mouse to follow: both sides show everything. */
+@media (hover: none), (pointer: coarse) {
+  .ch { --roots-more: 1 !important; --zen-more: 1 !important; }
+}
+
+/* A narrow screen stacks the two: Roots & Herbs above, Zen & Mindfulness below,
+   each with its film and everything needed to choose. Nothing follows a mouse here. */
+@media (max-width: 820px) {
+  .ch { height: auto; min-height: 100svh; display: flex; flex-direction: column; --roots-more: 0 !important; --zen-more: 0 !important; }
+  .ch-pane { position: relative; width: 100%; flex: 1 1 auto; }
+  .ch-film { width: 100%; }
+  .ch-roots { min-height: 46svh; display: flex; }
+  .ch-roots .ch-shade { opacity: 0.42; }
+  .ch-roots .ch-body { position: relative; min-width: 0; padding: 92px var(--m) 28px; }
+  .ch-roots .ch-title { font-size: clamp(2.25rem, 11vw, 4.5rem); }
+  .ch-roots .ch-lead { width: min(100%, 24rem); }
+  .ch-zen { display: flex; flex-direction: column; }
+  .ch-zen .ch-film { position: relative; flex: 1 1 150px; min-height: 150px; }
+  .ch-zen .ch-film video { position: absolute; inset: 0; object-position: 50% 78%; }
+  .ch-zen .ch-shade { display: none; }
+  .ch-zen .ch-body { position: relative; width: auto; padding: 22px var(--m) 24px; }
+  .ch-zen .ch-title { font-size: clamp(2rem, 9.4vw, 3.75rem); }
+  .ch-title br { display: none; }
+  .ch-more { display: none; }
+  .ch-brand { min-height: 56px; }
+  .ch-brand img { width: 40px; height: 40px; }
+  .ch-pause { top: 0; bottom: auto; left: 0; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-title, .ch-lead, .ch-go, .ch-brand, .ch-zen .ch-body, .ch-film video, .ch-lang, .ch-pause { animation: none; }
+  .ch-go, .going .ch-film { transition: none; }
+  .ch-pane:hover .ch-go { transform: none; }
 }
