@@ -1,11 +1,11 @@
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from 'react'
-import { getTranslation, type Lang, type Translations } from './translations'
+import { getContent, type Lang, type Content } from './content'
 
 const STORAGE_KEY = 'lionpaw-lang'
 
 interface I18nContextValue {
   lang: Lang
-  t: Translations
+  t: Content
   setLang: (lang: Lang) => void
 }
 
@@ -39,7 +39,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = lang
   }, [lang])
 
-  const t = getTranslation(lang)
+  const t = getContent(lang)
 
   return (
     <I18nContext.Provider value={{ lang, t, setLang }}>
