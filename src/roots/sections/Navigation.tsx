@@ -108,6 +108,20 @@ export default function Navigation() {
               {link.label}
             </a>
           ))}
+          {/* The other half of Lion Paw: the Zen & Mindfulness site. */}
+          <a
+            href="/zen"
+            className="transition-colors duration-300 hover:text-lion-gold"
+            style={{
+              color: '#E8D4A0',
+              fontFamily: "'DM Sans', sans-serif",
+              fontWeight: 500,
+              fontSize: '0.85rem',
+              letterSpacing: '0.05em',
+            }}
+          >
+            Zen &amp; Mindfulness
+          </a>
         </div>
 
         {/* CTA + Language + Social */}
@@ -208,6 +222,12 @@ export default function Navigation() {
               {link.label}
             </a>
           ))}
+          <a
+            href="/zen"
+            style={{ color: '#E8D4A0', fontFamily: "'DM Sans', sans-serif", fontSize: '1rem' }}
+          >
+            Zen &amp; Mindfulness
+          </a>
           <button
             onClick={() => { setMobileOpen(false); setOrderOpen(true) }}
             style={{

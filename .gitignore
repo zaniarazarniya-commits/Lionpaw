@@ -26,3 +26,6 @@ dist-ssr
 
 mobile-test/
 mobile-screenshot.cjs
+
+# Working files from the design review
+.taste-skill/
