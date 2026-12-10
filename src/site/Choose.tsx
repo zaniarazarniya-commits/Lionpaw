@@ -125,13 +125,39 @@ export default function Choose() {
     }
   }, [moveTo, paint])
 
+  // A film plays only while its side is on the screen. Side by side that is both;
+  // on a phone, where the sides are stacked, a film below the screen is not fetched
+  // until the visitor scrolls to it.
+  const [inView, setInView] = useState<boolean[]>(() => {
+    const all = !('IntersectionObserver' in window)
+    return [all, all]
+  })
   useEffect(() => {
-    films.current.forEach((film) => {
+    if (!('IntersectionObserver' in window)) return
+    const io = new IntersectionObserver(
+      (entries) => {
+        setInView((was) => {
+          const now = [...was]
+          for (const entry of entries) {
+            const n = films.current.indexOf(entry.target as HTMLVideoElement)
+            if (n >= 0) now[n] = entry.isIntersecting
+          }
+          return now
+        })
+      },
+      { threshold: 0.25 },
+    )
+    films.current.forEach((film) => film && io.observe(film))
+    return () => io.disconnect()
+  }, [])
+
+  useEffect(() => {
+    films.current.forEach((film, n) => {
       if (!film) return
-      if (playing) film.play().catch(() => {})
+      if (playing && inView[n]) film.play().catch(() => {})
       else film.pause()
     })
-  }, [playing])
+  }, [playing, inView])
 
   useEffect(() => {
     const still = window.matchMedia(STILL)
@@ -195,7 +221,15 @@ export default function Choose() {
         </button>
       </header>
 
-      <a className="ch-pane ch-roots" href="/roots" onClick={enter('roots')} onFocus={onFocus('roots')} onBlur={onBlur}>
+      <a
+        className="ch-pane ch-roots"
+        href="/roots"
+        aria-labelledby="ch-roots-t"
+        aria-describedby="ch-roots-d"
+        onClick={enter('roots')}
+        onFocus={onFocus('roots')}
+        onBlur={onBlur}
+      >
         <div className="ch-film" aria-hidden="true">
           <video
             ref={(el) => {
@@ -205,20 +239,24 @@ export default function Choose() {
             muted
             loop
             playsInline
-            preload="metadata"
+            preload="none"
             tabIndex={-1}
           >
+            {/* A phone gets a smaller file of the same film. */}
+            <source src="/media/jungle-small.mp4" type="video/mp4" media="(max-width: 820px)" />
             <source src="/videos/hero-drone.mp4" type="video/mp4" />
           </video>
         </div>
         <div className="ch-shade" aria-hidden="true" />
         <div className="ch-body">
-          <h2 className="ch-title">
+          <h2 className="ch-title" id="ch-roots-t">
             Roots &amp;{' '}
             <br />
             Herbs
           </h2>
-          <p className="ch-lead">{t.choose.roots.lead}</p>
+          <p className="ch-lead" id="ch-roots-d">
+            {t.choose.roots.lead}
+          </p>
           <div className="ch-more">
             <div className="ch-pics">
               {ROOTS_PICS.map((src) => (
@@ -231,7 +269,15 @@ export default function Choose() {
         </div>
       </a>
 
-      <a className="ch-pane ch-zen" href="/zen" onClick={enter('zen')} onFocus={onFocus('zen')} onBlur={onBlur}>
+      <a
+        className="ch-pane ch-zen"
+        href="/zen"
+        aria-labelledby="ch-zen-t"
+        aria-describedby="ch-zen-d"
+        onClick={enter('zen')}
+        onFocus={onFocus('zen')}
+        onBlur={onBlur}
+      >
         <div className="ch-film" aria-hidden="true">
           <video
             ref={(el) => {
@@ -241,20 +287,23 @@ export default function Choose() {
             muted
             loop
             playsInline
-            preload="metadata"
+            preload="none"
             tabIndex={-1}
           >
+            <source src="/media/beach-small.mp4" type="video/mp4" media="(max-width: 820px)" />
             <source src="/media/beach.mp4" type="video/mp4" />
           </video>
         </div>
         <div className="ch-shade" aria-hidden="true" />
         <div className="ch-body">
-          <h2 className="ch-title">
+          <h2 className="ch-title" id="ch-zen-t">
             Zen &amp;{' '}
             <br />
             Mindfulness
           </h2>
-          <p className="ch-lead">{t.choose.zen.lead}</p>
+          <p className="ch-lead" id="ch-zen-d">
+            {t.choose.zen.lead}
+          </p>
           <div className="ch-more">
             <ul className="ch-list">
               {t.choose.zen.list.map((item, n) => (

@@ -19,11 +19,6 @@ export interface Item {
   text: string
 }
 
-export interface ProductGroup {
-  title: string
-  items: Item[]
-}
-
 export interface Content {
   meta: {
     home: string
