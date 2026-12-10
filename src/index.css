@@ -413,7 +413,6 @@ button { font: inherit; color: inherit; }
   flex-direction: column;
   gap: 28px;
 }
-.range-side { position: sticky; top: var(--gap); align-self: start; }
 .range-side .pic { aspect-ratio: 7 / 10; }
 .range-list { grid-column: span 8; }
 .group + .group { margin-top: clamp(28px, 3vw, 48px); }
@@ -620,7 +619,6 @@ a:hover .drift > img, .drift:hover > img { transform: scale(1.04); }
   .group-label { min-height: 0; flex: none; }
   .side .group-label { aspect-ratio: 16 / 9; }
   .range-side, .range-list { grid-column: 1 / -1; }
-  .range-side { position: static; }
   .range-side .pic { display: none; }
   .founder-pic { grid-column: span 5; }
   .contact-text { grid-column: span 8; }
