@@ -37,38 +37,6 @@ export default function IngredientExplorer() {
     }
   }, [activeIndex])
 
-  useEffect(() => {
-    // Entrance animation
-    if (detailRef.current) {
-      gsap.fromTo(
-        detailRef.current,
-        { opacity: 0, y: 40 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: detailRef.current, start: 'top 80%' },
-        }
-      )
-    }
-    if (nodesRef.current) {
-      const nodes = nodesRef.current.querySelectorAll('.ing-node')
-      gsap.fromTo(
-        nodes,
-        { opacity: 0, y: 30 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.6,
-          stagger: 0.08,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: nodesRef.current, start: 'top 85%' },
-        }
-      )
-    }
-  }, [])
-
   return (
     <section
       id="ingredients"

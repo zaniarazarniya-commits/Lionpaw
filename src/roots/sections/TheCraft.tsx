@@ -1,9 +1,5 @@
-import { useEffect, useRef } from 'react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useRef } from 'react'
 import { useLang } from '../lib/i18n'
-
-gsap.registerPlugin(ScrollTrigger)
 
 export default function TheCraft() {
   const { t } = useLang()
@@ -11,46 +7,6 @@ export default function TheCraft() {
   const headerRef = useRef<HTMLDivElement>(null)
   const imageRef = useRef<HTMLDivElement>(null)
   const stepsRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const section = sectionRef.current
-    if (!section) return
-
-    const ctx = gsap.context(() => {
-      if (headerRef.current) {
-        gsap.fromTo(headerRef.current,
-          { y: 40, opacity: 0 },
-          {
-            y: 0, opacity: 1, duration: 1, ease: 'power3.out',
-            scrollTrigger: { trigger: headerRef.current, start: 'top 80%' },
-          }
-        )
-      }
-
-      if (imageRef.current) {
-        gsap.fromTo(imageRef.current,
-          { clipPath: 'inset(0 100% 0 0)' },
-          {
-            clipPath: 'inset(0 0% 0 0)', duration: 1.2, ease: 'power3.out',
-            scrollTrigger: { trigger: imageRef.current, start: 'top 75%' },
-          }
-        )
-      }
-
-      const steps = stepsRef.current?.querySelectorAll('.process-step')
-      if (steps) {
-        gsap.fromTo(steps,
-          { y: 30, opacity: 0 },
-          {
-            y: 0, opacity: 1, duration: 0.8, stagger: 0.2, ease: 'power3.out',
-            scrollTrigger: { trigger: stepsRef.current, start: 'top 80%' },
-          }
-        )
-      }
-    }, section)
-
-    return () => ctx.revert()
-  }, [])
 
   const steps = t.craft.steps
 
@@ -107,7 +63,6 @@ export default function TheCraft() {
             margin: '0 auto 72px',
             borderRadius: 8,
             overflow: 'hidden',
-            clipPath: 'inset(0 100% 0 0)',
           }}
         >
           <img

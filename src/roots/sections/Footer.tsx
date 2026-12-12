@@ -1,27 +1,10 @@
-import { useEffect, useRef } from 'react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useRef } from 'react'
 import { Instagram, Phone } from 'lucide-react'
 import { useLang } from '../lib/i18n'
-
-gsap.registerPlugin(ScrollTrigger)
 
 export default function Footer() {
   const { t } = useLang()
   const footerRef = useRef<HTMLElement>(null)
-
-  useEffect(() => {
-    const cols = footerRef.current?.querySelectorAll('.footer-col')
-    if (!cols) return
-
-    gsap.fromTo(cols,
-      { y: 30, opacity: 0 },
-      {
-        y: 0, opacity: 1, duration: 0.5, stagger: 0.15, ease: 'power3.out',
-        scrollTrigger: { trigger: footerRef.current, start: 'top 85%' },
-      }
-    )
-  }, [])
 
   const handleNav = (href: string) => {
     const el = document.querySelector(href)

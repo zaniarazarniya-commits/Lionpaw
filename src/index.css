@@ -512,31 +512,10 @@ button { font: inherit; color: inherit; }
 
 /* ---------- motion ---------- */
 
-.js .rv {
-  opacity: 0;
-  transform: translateY(26px);
-  transition: opacity 0.8s var(--ease) calc(var(--i, 0) * 80ms),
-    transform 0.8s var(--ease) calc(var(--i, 0) * 80ms);
-}
-.js .rv.in { opacity: 1; transform: none; }
-
-.js .pic::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--cover, var(--paper));
-  transform-origin: 50% 0;
-  transition: transform 1s var(--ease) calc(var(--i, 0) * 80ms);
-  pointer-events: none;
-}
-.js .pic.in::after { transform: scaleY(0); }
-
 .drift > img { transition: transform 1.4s var(--ease); }
 a:hover .drift > img, .drift:hover > img { transform: scale(1.04); }
 
 @media (prefers-reduced-motion: reduce) {
-  .js .rv { opacity: 1; transform: none; transition: none; }
-  .js .pic::after { display: none; }
   .btn, .chap-arrow, .drift > img, .sit-breath, .sit-ring .run { transition: none; }
   .btn:hover, .chap:hover .chap-arrow, a:hover .drift > img, .drift:hover > img, .sit-breath.out { transform: none; }
 }
