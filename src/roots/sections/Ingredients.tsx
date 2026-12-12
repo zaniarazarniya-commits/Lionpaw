@@ -1,10 +1,6 @@
-import { useEffect, useRef } from 'react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useRef } from 'react'
 import { useLang } from '../lib/i18n'
 import HerbSilhouette from '../components/HerbSilhouette'
-
-gsap.registerPlugin(ScrollTrigger)
 
 export default function Ingredients() {
   const { t } = useLang()
@@ -12,49 +8,6 @@ export default function Ingredients() {
   const headingRef = useRef<HTMLDivElement>(null)
   const gridRef = useRef<HTMLDivElement>(null)
   const imageRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const section = sectionRef.current
-    if (!section) return
-
-    const ctx = gsap.context(() => {
-      // Heading fade in
-      if (headingRef.current) {
-        gsap.fromTo(headingRef.current,
-          { y: 40, opacity: 0 },
-          {
-            y: 0, opacity: 1, duration: 1, ease: 'power3.out',
-            scrollTrigger: { trigger: headingRef.current, start: 'top 80%' },
-          }
-        )
-      }
-
-      // Cards stagger reveal
-      const cards = gridRef.current?.querySelectorAll('.root-card')
-      if (cards) {
-        gsap.fromTo(cards,
-          { y: 30, opacity: 0 },
-          {
-            y: 0, opacity: 1, duration: 0.7, stagger: 0.1, ease: 'power3.out',
-            scrollTrigger: { trigger: gridRef.current, start: 'top 75%' },
-          }
-        )
-      }
-
-      // Feature image reveal
-      if (imageRef.current) {
-        gsap.fromTo(imageRef.current,
-          { y: 40, opacity: 0, scale: 0.98 },
-          {
-            y: 0, opacity: 1, scale: 1, duration: 1, ease: 'power3.out',
-            scrollTrigger: { trigger: imageRef.current, start: 'top 85%' },
-          }
-        )
-      }
-    }, section)
-
-    return () => ctx.revert()
-  }, [])
 
   const roots = t.ingredients.roots
   const herbKeys = ['damiana', 'calendula', 'seamoss', 'molundo', 'fermented', 'african'] as const

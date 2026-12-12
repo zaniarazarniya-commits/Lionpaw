@@ -1,28 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useRef, useState } from 'react'
 import { useLang } from '../lib/i18n'
-
-gsap.registerPlugin(ScrollTrigger)
 
 export default function Newsletter() {
   const { t } = useLang()
   const sectionRef = useRef<HTMLElement>(null)
   const [email, setEmail] = useState('')
   const [submitted, setSubmitted] = useState(false)
-
-  useEffect(() => {
-    const el = sectionRef.current
-    if (!el) return
-
-    gsap.fromTo(el.querySelectorAll('.animate-in'),
-      { y: 20, opacity: 0 },
-      {
-        y: 0, opacity: 1, duration: 0.8, stagger: 0.1, ease: 'power3.out',
-        scrollTrigger: { trigger: el, start: 'top 80%' },
-      }
-    )
-  }, [])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -39,13 +22,13 @@ export default function Newsletter() {
     >
       <div style={{ maxWidth: 600, margin: '0 auto', textAlign: 'center' }}>
         <h2
-          className="animate-in text-section-heading"
+          className="text-section-heading"
           style={{ color: '#4A5D23', fontSize: '2.5rem', marginBottom: 16 }}
         >
           {t.newsletter.heading}
         </h2>
         <p
-          className="animate-in text-body"
+          className="text-body"
           style={{ color: 'rgba(74, 93, 35, 0.8)', marginBottom: 32 }}
         >
           {t.newsletter.body}
@@ -54,7 +37,7 @@ export default function Newsletter() {
         {!submitted ? (
           <form
             onSubmit={handleSubmit}
-            className="animate-in"
+           
             style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, flexWrap: 'wrap' }}
           >
             <input
@@ -99,7 +82,7 @@ export default function Newsletter() {
             </button>
           </form>
         ) : (
-          <p className="animate-in" style={{ color: '#4A5D23', fontFamily: "'DM Sans', sans-serif", fontWeight: 500 }}>
+          <p style={{ color: '#4A5D23', fontFamily: "'DM Sans', sans-serif", fontWeight: 500 }}>
             {t.newsletter.thanks}
           </p>
         )}

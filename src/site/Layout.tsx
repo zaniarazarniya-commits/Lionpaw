@@ -1,37 +1,8 @@
-import { useEffect, useLayoutEffect } from 'react'
+import { useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router'
 import { useLang } from '../lib/i18n'
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, PHONE_DISPLAY, PHONE_DISPLAY_INTL, PHONE_TEL } from '../lib/content'
 import PoweredByBand from '../components/PoweredByBand'
-
-/**
- * Lets each part of a page rise into place the first time it is scrolled into view.
- * Runs again whenever the page or the language changes, so that parts React has
- * built anew are picked up and never stay hidden.
- */
-function useReveal(key: string) {
-  useLayoutEffect(() => {
-    if ('IntersectionObserver' in window) document.documentElement.classList.add('js')
-  }, [])
-
-  useEffect(() => {
-    if (!('IntersectionObserver' in window)) return
-    const items = Array.from(document.querySelectorAll<HTMLElement>('.rv:not(.in), .pic:not(.in)'))
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('in')
-            io.unobserve(entry.target)
-          }
-        }
-      },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
-    )
-    items.forEach((el) => io.observe(el))
-    return () => io.disconnect()
-  }, [key])
-}
 
 export default function Layout() {
   const { t, lang, setLang } = useLang()
@@ -51,7 +22,6 @@ export default function Layout() {
     if (arrival !== 'POP') window.scrollTo(0, 0)
   }, [pathname, hash, arrival])
 
-  useReveal(`${pathname} ${lang}`)
 
   const phone = lang === 'en' ? PHONE_DISPLAY_INTL : PHONE_DISPLAY
   const links = [

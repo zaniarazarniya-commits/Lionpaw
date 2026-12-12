@@ -1,10 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useRef, useState } from 'react'
 import { useLang } from '../lib/i18n'
 import ImageLightbox from '../components/ImageLightbox'
 
-gsap.registerPlugin(ScrollTrigger)
 
 const IMAGES = [
   '/images/product-damiana-tonic.jpg',
@@ -32,19 +29,6 @@ export default function FromOurRange() {
     setLightboxOpen(true)
   }
   const closeLightbox = () => setLightboxOpen(false)
-
-  useEffect(() => {
-    const cards = cardsRef.current?.querySelectorAll('.product-card')
-    if (!cards) return
-
-    gsap.fromTo(cards,
-      { y: 40, opacity: 0 },
-      {
-        y: 0, opacity: 1, duration: 0.6, stagger: 0.2, ease: 'power3.out',
-        scrollTrigger: { trigger: cardsRef.current, start: 'top 80%' },
-      }
-    )
-  }, [])
 
   return (
     <section
