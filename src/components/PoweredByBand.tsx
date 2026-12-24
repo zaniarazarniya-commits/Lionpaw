@@ -86,7 +86,7 @@ export default function PoweredByBand() {
 
   return (
     <a
-      href="https://www.infrakust.se"
+      href="https://www.infrakust.se/tjanster/webbutveckling"
       target="_blank"
       rel="noopener noreferrer"
       className="ib-band"
