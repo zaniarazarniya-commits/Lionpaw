@@ -17,7 +17,7 @@ const STILL = '(prefers-reduced-motion: reduce)'
 
 /** Small pictures of what is inside each side, shown as the side opens. */
 const ROOTS_PICS = ['/media/thumbs/roots-damiana.jpg', '/media/thumbs/roots-femina.jpg', '/media/thumbs/roots-seamoss.jpg']
-const ZEN_PICS = ['/media/thumbs/kurser.jpg', '/media/thumbs/mind.jpg', '/media/thumbs/spirit.jpg', '/media/thumbs/jonas.jpg']
+const ZEN_PICS = ['/media/thumbs/mind.jpg', '/media/thumbs/massage.jpg', '/media/thumbs/spirit.jpg', '/media/thumbs/jonas.jpg']
 
 function holdsStill() {
   const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData

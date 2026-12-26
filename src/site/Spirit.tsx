@@ -1,7 +1,7 @@
 import { useLang } from '../lib/i18n'
 import { INSTAGRAM_URL } from '../lib/content'
-import { Bands, ChapterHead, Contact, Film, Pic } from './parts'
-import { i, useTitle } from './util'
+import { ChapterHead, Contact, Film, Pic, Rows } from './parts'
+import { useTitle } from './util'
 
 export default function Spirit() {
   const { t } = useLang()
@@ -9,51 +9,34 @@ export default function Spirit() {
 
   return (
     <>
-      <ChapterHead tone="red" title="Spirit" lead={t.spirit.lead}>
-        <Film
-          className="chapter-pic"
-          src="/media/beach-moon.mp4"
-          poster="/media/beach-moon.jpg"
-          label={t.pics.moon}
-          cover="var(--red)"
-          pos="50% 30%"
-        />
+      <ChapterHead tone="red on-dark" title="Spirit" lead={t.spirit.lead}>
+        <Film src="/media/beach-moon.mp4" poster="/media/beach-moon.jpg" label={t.pics.moon} pos="50% 30%" />
       </ChapterHead>
 
-      <section className="wrap sec grid" aria-labelledby="themes-h">
-        <div className="side">
-          <h2 id="themes-h" className="head rv">
+      <section className="sec two" aria-labelledby="themes-h">
+        <div className="two-side">
+          <h2 id="themes-h" className="head">
             {t.spirit.themes.heading}
           </h2>
-          <Pic src="/media/stream.jpg" alt={t.pics.stream} width={1600} height={900} />
+          <Film src="/media/stream.mp4" poster="/media/stream.jpg" label={t.pics.stream} />
         </div>
-        <div className="cols-8">
-          <Bands items={t.spirit.themes.items} />
-        </div>
+        <Rows items={t.spirit.themes.items} />
       </section>
 
-      <section className="wrap sec grid" aria-labelledby="texts-h">
-        <Pic
-          className="cols-5 shot"
-          src="/media/jonas-writing.jpg"
-          alt={t.pics.writing}
-          width={1400}
-          height={1867}
-        />
-        <div className="tile cols-7 texts">
-          <h2 id="texts-h" className="head rv">
-            {t.spirit.texts.heading}
-          </h2>
+      <section className="split" aria-labelledby="texts-h">
+        <Pic src="/media/jonas-writing.jpg" alt={t.pics.writing} width={1400} height={1867} pos="50% 24%" />
+        <div className="split-text">
           <div className="stack-l">
-            <p className="lead measure rv" style={i(1)}>
-              {t.spirit.texts.text}
-            </p>
-            <p className="rv" style={i(2)}>
-              <a className="link" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
-                {t.spirit.texts.action}
-              </a>
-            </p>
+            <h2 id="texts-h" className="head">
+              {t.spirit.texts.heading}
+            </h2>
+            <p className="lead">{t.spirit.texts.text}</p>
           </div>
+          <p>
+            <a className="link" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+              {t.spirit.texts.action}
+            </a>
+          </p>
         </div>
       </section>
 

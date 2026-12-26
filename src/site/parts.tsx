@@ -1,23 +1,22 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { i } from './util'
 import { useLang } from '../lib/i18n'
-import { INSTAGRAM_URL, PHONE_TEL, type Item } from '../lib/content'
+import { INSTAGRAM_URL, PHONE_DISPLAY, PHONE_DISPLAY_INTL, PHONE_TEL, type Item } from '../lib/content'
 
 interface PicProps {
   src: string
   alt: string
   className?: string
-  cover?: string
   width: number
   height: number
   eager?: boolean
-  style?: CSSProperties
+  /** Which part of the picture to keep in view when the frame crops it, as in object-position. */
+  pos?: string
 }
 
-/** A photograph in a frame that opens like a shutter the first time it is seen. */
-export function Pic({ src, alt, className = '', cover, width, height, eager, style }: PicProps) {
+/** A photograph that fills its frame. */
+export function Pic({ src, alt, className = '', width, height, eager, pos }: PicProps) {
   return (
-    <div className={`pic ${className}`} style={{ ...(cover ? ({ '--cover': cover } as CSSProperties) : {}), ...style }}>
+    <div className={`pic ${className}`} style={pos ? ({ '--pos': pos } as CSSProperties) : undefined}>
       <img
         src={src}
         alt={alt}
@@ -35,10 +34,13 @@ interface FilmProps {
   poster: string
   label: string
   className?: string
-  cover?: string
+  /** An upright cut of the same film, for a phone or tablet held upright. */
+  tall?: { src: string; poster: string }
   /** Which part of the film to keep in view when the frame crops it, as in object-position. */
   pos?: string
 }
+
+const UPRIGHT = '(max-width: 1024px) and (orientation: portrait)'
 
 /** True when the visitor has asked for less motion or to save data: films then wait for a press. */
 function holdsStill() {
@@ -51,10 +53,12 @@ function holdsStill() {
  * on screen, the button in its corner pauses it, and it waits for a press when the
  * visitor has asked for less motion or to save data.
  */
-export function Film({ src, poster, label, className = '', cover, pos }: FilmProps) {
+export function Film({ src, poster, label, className = '', tall, pos }: FilmProps) {
   const { t } = useLang()
   const box = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
+  // Chosen once, when the page opens: turning the phone must not start the film over.
+  const [cut] = useState(() => (tall && window.matchMedia(UPRIGHT).matches ? tall : { src, poster }))
   const [wanted, setWanted] = useState(() => !holdsStill())
   const [seen, setSeen] = useState(() => !('IntersectionObserver' in window))
 
@@ -86,11 +90,11 @@ export function Film({ src, poster, label, className = '', cover, pos }: FilmPro
     <div
       ref={box}
       className={`pic film ${className}`}
-      style={{ ...(cover ? { '--cover': cover } : {}), ...(pos ? { '--pos': pos } : {}) } as CSSProperties}
+      style={pos ? ({ '--pos': pos } as CSSProperties) : undefined}
     >
       <div className="film-frame" role="img" aria-label={label}>
-        <video ref={video} poster={poster} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1}>
-          <source src={src} type="video/mp4" />
+        <video ref={video} poster={cut.poster} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1}>
+          <source src={cut.src} type="video/mp4" />
         </video>
       </div>
       <button
@@ -107,97 +111,85 @@ export function Film({ src, poster, label, className = '', cover, pos }: FilmPro
   )
 }
 
-/** A list where every entry is a band: the name on the left, one sentence on the right. */
-export function Bands({ items, level = 3 }: { items: Item[]; level?: 3 | 4 }) {
-  const Name = level === 4 ? 'h4' : 'h3'
+/** A list where every entry is a name on the left and one sentence on the right. */
+export function Rows({ items }: { items: Item[] }) {
   return (
-    <ul className="bands">
-      {items.map((item, n) => (
-        <li key={n} className="rv" style={i(n % 4)}>
-          <Name className="name">{item.name}</Name>
-          <p className="band-text">{item.text}</p>
+    <ul className="rows">
+      {items.map((item) => (
+        <li key={item.name}>
+          <h3 className="name">{item.name}</h3>
+          <p>{item.text}</p>
         </li>
       ))}
     </ul>
   )
 }
 
-/** The eight-week course, on a gold field beside a photograph of a class. */
-export function Course() {
+/**
+ * A button that calls Jonas. On a computer, where such a button often does nothing,
+ * the number stands beside it.
+ */
+export function CallButton({ children }: { children: ReactNode }) {
+  const { lang } = useLang()
+  return (
+    <div className="actions call">
+      <a className="btn" href={`tel:${PHONE_TEL}`}>
+        {children}
+      </a>
+      <span className="call-number">{lang === 'en' ? PHONE_DISPLAY_INTL : PHONE_DISPLAY}</span>
+    </div>
+  )
+}
+
+/** The eight-week course, beside a photograph of a class. */
+export function Course({ tone = 'gold' }: { tone?: 'gold' | '' }) {
   const { t } = useLang()
   return (
-    <section className="wrap sec" id="kurs" aria-labelledby="course-h">
-      <div className="grid gold course">
-        <div className="course-text">
-          <div className="stack-l">
-            <h2 id="course-h" className="head rv">
-              {t.course.heading}
-            </h2>
-            <p className="measure rv" style={i(1)}>
-              {t.course.text}
-            </p>
-          </div>
-          <div className="stack-l rv" style={i(2)}>
-            <ul className="course-facts name">
-              {t.course.facts.map((f, n) => (
-                <li key={n}>{f}</li>
-              ))}
-            </ul>
-            <a className="btn" href={`tel:${PHONE_TEL}`}>
-              {t.course.action}
-            </a>
-          </div>
+    <section className="split" id="kurs" aria-labelledby="course-h">
+      <Pic src="/media/jonas-teaching.jpg" alt={t.pics.teaching} width={731} height={653} pos="52% 50%" />
+      <div className={`split-text ${tone}`}>
+        <div className="stack-l">
+          <h2 id="course-h" className="head">
+            {t.course.heading}
+          </h2>
+          <p className="lead">{t.course.text}</p>
         </div>
-        <Pic
-          className="course-pic"
-          src="/media/jonas-teaching.jpg"
-          alt={t.pics.teaching}
-          width={731}
-          height={653}
-          cover="var(--gold)"
-          style={{ ['--pos' as string]: '56% 50%' }}
-        />
+        <CallButton>{t.course.action}</CallButton>
       </div>
     </section>
   )
 }
 
-/** The close of every page: call or write, beside the painted logo. */
-export function Contact() {
-  const { t } = useLang()
+/** The close of every page: the number in large type, beside the painted logo. The massage page asks for a booking. */
+export function Contact({ booking = false }: { booking?: boolean }) {
+  const { t, lang } = useLang()
+  const abroad = lang === 'en'
   return (
-    <section className="wrap sec grid" aria-labelledby="contact-h">
-      <div className="tile red on-dark contact-text">
-        <div className="stack-l">
-          <h2 id="contact-h" className="head rv">
-            {t.contact.heading}
-          </h2>
-          <p className="lead measure rv" style={i(1)}>
-            {t.contact.text}
-          </p>
-        </div>
-        <div className="actions rv" style={i(2)}>
+    <section className="contact red on-dark" aria-labelledby="contact-h">
+      <div className="contact-text">
+        <h2 id="contact-h" className="head">
+          {t.contact.heading}
+        </h2>
+        {!booking && <p className="lead">{t.contact.text}</p>}
+        <a className={`contact-number ${abroad ? 'contact-number--long' : ''}`} href={`tel:${PHONE_TEL}`}>
+          {abroad ? PHONE_DISPLAY_INTL : PHONE_DISPLAY}
+        </a>
+        <div className="actions">
           <a className="btn btn--paper" href={`tel:${PHONE_TEL}`}>
-            {t.contact.call}
+            {booking ? t.massage.book : t.contact.call}
           </a>
           <a className="link" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
             {t.contact.instagram}
           </a>
         </div>
       </div>
-      <Pic
-        className="contact-logo"
-        src="/media/logo-painted.jpg"
-        alt={t.contact.logoAlt}
-        width={1000}
-        height={1094}
-      />
+      <Pic className="contact-logo" src="/media/logo-painted.jpg" alt={t.contact.logoAlt} width={1000} height={1094} />
     </section>
   )
 }
 
 interface ChapterHeadProps {
-  tone: 'gold' | 'green' | 'red' | 'tile'
+  tone: 'gold' | 'red on-dark' | ''
   title: string
   lead: string
   children: ReactNode
@@ -205,14 +197,11 @@ interface ChapterHeadProps {
 
 /** The first screen of a chapter page: its colour, its name, one sentence and its picture. */
 export function ChapterHead({ tone, title, lead, children }: ChapterHeadProps) {
-  const dark = tone === 'green' || tone === 'red'
   return (
-    <section className="wrap grid chapter">
-      <div className={`tile ${tone === 'tile' ? '' : tone} ${dark ? 'on-dark' : ''} chapter-title`}>
-        <h1 className="display rv">{title}</h1>
-        <p className="lead measure rv" style={i(1)}>
-          {lead}
-        </p>
+    <section className="split">
+      <div className={`split-text chapter-title ${tone}`}>
+        <h1 className="display">{title}</h1>
+        <p className="lead">{lead}</p>
       </div>
       {children}
     </section>
@@ -252,13 +241,13 @@ export function MinuteSit() {
   const offset = RING * (1 - elapsed / MINUTE)
 
   return (
-    <div className="tile inkfield on-dark sit">
-      <div className="sit-text stack-l">
-        <h2 className="head rv">{t.mind.sit.heading}</h2>
-        <p className="measure rv" style={i(1)}>
-          {t.mind.sit.text}
-        </p>
-        <p className="rv" style={i(2)}>
+    <section className="sec sit inkfield on-dark" aria-labelledby="sit-h">
+      <div className="stack-l">
+        <h2 id="sit-h" className="head">
+          {t.mind.sit.heading}
+        </h2>
+        <p className="lead">{t.mind.sit.text}</p>
+        <p>
           {state === 'running' ? (
             <button type="button" className="btn btn--paper" onClick={stop}>
               {t.mind.sit.stop}
@@ -294,6 +283,6 @@ export function MinuteSit() {
           )}
         </div>
       </div>
-    </div>
+    </section>
   )
 }

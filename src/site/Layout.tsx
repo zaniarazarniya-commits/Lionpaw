@@ -1,8 +1,11 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router'
 import { useLang } from '../lib/i18n'
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL, PHONE_DISPLAY, PHONE_DISPLAY_INTL, PHONE_TEL } from '../lib/content'
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../lib/content'
 import PoweredByBand from '../components/PoweredByBand'
+
+/** Pages whose first screen is all picture: the top bar lies on it. */
+const OVER = ['/zen', '/massage']
 
 export default function Layout() {
   const { t, lang, setLang } = useLang()
@@ -22,23 +25,29 @@ export default function Layout() {
     if (arrival !== 'POP') window.scrollTo(0, 0)
   }, [pathname, hash, arrival])
 
+  // The menu on a phone: the browser's own dialog keeps the focus inside and closes on Escape.
+  // It closes by itself when the visitor has moved to another page.
+  const menu = useRef<HTMLDialogElement>(null)
+  useEffect(() => menu.current?.close(), [pathname, hash])
 
-  const phone = lang === 'en' ? PHONE_DISPLAY_INTL : PHONE_DISPLAY
   const links = [
-    { to: '/mind', label: 'Mind' },
+    { to: '/mind', label: t.nav.mind },
+    { to: '/massage', label: t.nav.massage },
     { to: '/spirit', label: 'Spirit' },
     { to: '/jonas', label: t.nav.founder },
   ]
+  const other = lang === 'en' ? 'sv' : 'en'
+  const over = OVER.includes(pathname.replace(/\/$/, ''))
 
   return (
     <>
       <a className="skip" href="#main">
-        {lang === 'en' ? 'Skip to content' : 'Hoppa till innehållet'}
+        {t.nav.skip}
       </a>
 
-      <header className="wrap grid bar">
+      <header className={`bar ${over ? 'bar--over' : ''}`}>
         <Link to="/zen" className="bar-logo" aria-label={t.nav.home}>
-          <img src="/media/logo.webp" alt="" width={44} height={44} />
+          <img src="/media/logo.webp" alt="" width={52} height={52} />
           <span>Lion Paw</span>
         </Link>
         <nav className="bar-links" aria-label={t.nav.menu}>
@@ -47,62 +56,70 @@ export default function Layout() {
               {l.label}
             </NavLink>
           ))}
+          <button type="button" className="bar-lang" lang={other} aria-label={t.nav.otherLabel} onClick={() => setLang(other)}>
+            {t.nav.other}
+          </button>
+          {/* Roots & Herbs is the earlier site, a page of its own: an ordinary link. */}
+          <a href="/roots">Roots &amp; Herbs</a>
+        </nav>
+        <button type="button" className="menu-open" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
+          {t.nav.menu}
+        </button>
+      </header>
+
+      <dialog ref={menu} className="menu on-dark" aria-label={t.nav.menu}>
+        <div className="menu-top">
+          <button type="button" className="menu-close" onClick={() => menu.current?.close()}>
+            {t.nav.close}
+          </button>
+        </div>
+        <nav className="menu-list" aria-label={t.nav.menu}>
+          <NavLink to="/zen" onClick={() => menu.current?.close()}>
+            Zen
+          </NavLink>
+          {links.map((l) => (
+            <NavLink key={l.to} to={l.to} onClick={() => menu.current?.close()}>
+              {l.label}
+            </NavLink>
+          ))}
+          <a href="/roots">Roots &amp; Herbs</a>
           <button
             type="button"
-            className="bar-lang"
-            lang={lang === 'en' ? 'sv' : 'en'}
+            lang={other}
             aria-label={t.nav.otherLabel}
-            onClick={() => setLang(lang === 'en' ? 'sv' : 'en')}
+            onClick={() => {
+              setLang(other)
+              menu.current?.close()
+            }}
           >
             {t.nav.other}
           </button>
         </nav>
-        {/* Roots & Herbs is the earlier site, a page of its own: an ordinary link. */}
-        <a className="btn bar-order" href="/roots">
-          Roots &amp; Herbs
-        </a>
-      </header>
+      </dialog>
 
       <main id="main">
         <Outlet />
       </main>
 
       <footer className="foot on-dark">
-        <div className="wrap grid foot-top">
-          <div className="foot-col">
-            <p className="name">Lion Paw</p>
-            <p>{t.footer.tagline}</p>
-            <p>{t.footer.place}</p>
-          </div>
-          <ul className="foot-col">
-            {links.map((l) => (
-              <li key={l.to}>
-                <Link to={l.to}>{l.label}</Link>
-              </li>
-            ))}
-            <li>
-              <a href="/roots">Roots &amp; Herbs</a>
-            </li>
-            <li>
-              <Link to="/">{t.nav.start}</Link>
-            </li>
-          </ul>
-          <ul className="foot-col">
-            <li>
-              <a href={`tel:${PHONE_TEL}`}>{phone}</a>
-            </li>
-            <li>
-              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
-                Instagram {INSTAGRAM_HANDLE}
-              </a>
-            </li>
-          </ul>
-          <div className="foot-col small">
-            <p>{t.footer.credits}</p>
-            <p>
-              © {new Date().getFullYear()} {t.footer.rights}
-            </p>
-          </div>
+        <div className="foot-links">
+          <span>Lion Paw, {t.footer.place}</span>
+          {links.map((l) => (
+            <Link key={l.to} to={l.to}>
+              {l.label}
+            </Link>
+          ))}
+          <a href="/roots">Roots &amp; Herbs</a>
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+            {INSTAGRAM_HANDLE}
+          </a>
+        </div>
+        <div className="foot-small small">
+          <Link to="/">{t.nav.start}</Link>
+          <span>{t.footer.credits}</span>
+          <span>
+            © {new Date().getFullYear()} {t.footer.rights}
+          </span>
         </div>
       </footer>
       <PoweredByBand />

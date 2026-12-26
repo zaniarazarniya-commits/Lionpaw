@@ -4,6 +4,7 @@ import Layout from './site/Layout'
 import Choose from './site/Choose'
 import Home from './site/Home'
 import Mind from './site/Mind'
+import Massage from './site/Massage'
 import Spirit from './site/Spirit'
 import Founder from './site/Founder'
 
@@ -22,6 +23,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="zen" element={<Home />} />
         <Route path="mind" element={<Mind />} />
+        <Route path="massage" element={<Massage />} />
         <Route path="spirit" element={<Spirit />} />
         <Route path="jonas" element={<Founder />} />
       </Route>
