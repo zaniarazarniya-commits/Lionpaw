@@ -1,12 +1,7 @@
-import { useEffect, type CSSProperties } from 'react'
+import { useEffect } from 'react'
 import { useLocation } from 'react-router'
 
 const SITE = 'https://www.lionpaw.se'
-
-/** Stagger position for the entrance of a part: 0 comes first. */
-export function i(n: number): CSSProperties {
-  return { '--i': n } as CSSProperties
-}
 
 function setMeta(selector: string, make: () => HTMLElement, attr: string, value: string) {
   let el = document.head.querySelector<HTMLElement>(selector)

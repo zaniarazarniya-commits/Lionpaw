@@ -1,7 +1,8 @@
 // All text on the site, in Swedish and English.
 // Rules for this file: nothing invented (no prices, dates, reviews or numbers that
 // are not on Lion Paw's own labels or in the founder's own brief), and no claims
-// about what a product does for the body. Mind, Body and Spirit stay in English
+// about what a product or a massage does for the body. The massage prices were set
+// on 26 December 2026 and stand in PRICES below, in one place for both languages. Mind, Body and Spirit stay in English
 // in both languages: they are the brand's three parts.
 
 export type Lang = 'sv' | 'en'
@@ -11,6 +12,23 @@ export const PHONE_DISPLAY = '073-514 98 24'
 export const PHONE_DISPLAY_INTL = '+46 73 514 98 24'
 export const INSTAGRAM_URL = 'https://www.instagram.com/lion_paw.se/'
 export const INSTAGRAM_HANDLE = '@lion_paw.se'
+
+/** Massage, in minutes and Swedish kronor, VAT included. The same price for every kind. */
+export const PRICES = [
+  { minutes: 30, kr: 550 },
+  { minutes: 45, kr: 750 },
+  { minutes: 60, kr: 950 },
+  { minutes: 90, kr: 1350 },
+] as const
+
+const NBSP = '\u00a0'
+const SHORTEST = PRICES[0]
+const LONGEST = PRICES[PRICES.length - 1]
+
+/** 1350 becomes "1 350" in Swedish and "1,350" in English. The space never breaks. */
+export function amount(kr: number, lang: Lang): string {
+  return String(kr).replace(/\B(?=(\d{3})+$)/g, lang === 'sv' ? NBSP : ',')
+}
 
 export type Chapter = 'mind' | 'body' | 'spirit'
 
@@ -23,17 +41,23 @@ export interface Content {
   meta: {
     home: string
     mind: string
+    massage: string
+    massageDescription: string
     spirit: string
     founder: string
     description: string
   }
   nav: {
+    mind: string
+    massage: string
     founder: string
     other: string
     otherLabel: string
     home: string
     menu: string
+    close: string
     start: string
+    skip: string
   }
   /** The first page, where the visitor chooses between the two sites. */
   choose: {
@@ -48,8 +72,11 @@ export interface Content {
   home: {
     lead: string
     courseLink: string
-    tiles: Record<Chapter, string>
-    intro: { heading: string; statement: string; text: string }
+    /** The two buttons on the first screen. */
+    seeCourse: string
+    seeMassage: string
+    chapters: Record<Chapter, string>
+    massage: string
     founder: { heading: string; text: string; link: string }
   }
   /** What each photograph and film shows, for visitors who cannot see it. */
@@ -58,6 +85,8 @@ export interface Content {
     beachClose: string
     moon: string
     stream: string
+    paw: string
+    depth: string
     teaching: string
     writing: string
     certificate: string
@@ -70,6 +99,16 @@ export interface Content {
     text: string
     facts: string[]
     action: string
+  }
+  massage: {
+    title: string
+    tagline: string
+    lead: string
+    book: string
+    /** From the lightest to the deepest: the sand above them follows the same order. */
+    kinds: { heading: string; lead: string; items: [Item, Item, Item, Item] }
+    prices: { heading: string; lead: string; minutes: (n: number) => string; currency: string }
+    visit: { heading: string; steps: Item[] }
   }
   mind: {
     lead: string
@@ -99,31 +138,37 @@ export interface Content {
     roots: { heading: string; items: Item[] }
     photos: { heading: string; captions: [string, string, string] }
   }
-  contact: { heading: string; text: string; call: string; instagram: string; logoAlt: string }
-  footer: { tagline: string; place: string; credits: string; rights: string }
+  contact: { heading: string; call: string; instagram: string; logoAlt: string }
+  footer: { place: string; credits: string; rights: string }
 }
 
 const sv: Content = {
   meta: {
-    home: 'Zen & Mindfulness: meditation och kurser i Lysekil | Lion Paw',
+    home: 'Zen & Mindfulness: meditation och massage i Lysekil | Lion Paw',
     mind: 'Mind: meditation och mindfulness | Lion Paw',
+    massage: `Massage i Lysekil, från ${SHORTEST.kr} kr | Lion Paw`,
+    massageDescription: `Massage med Jonas Risp i Lysekil: skönhetsmassage, avslappnande, klassisk och djupgående. ${SHORTEST.minutes} till ${LONGEST.minutes} minuter, från ${SHORTEST.kr} kr.`,
     spirit: 'Spirit: zen, rastafari och växtkunskap | Lion Paw',
     founder: 'Jonas Risp, grundare | Lion Paw',
     description:
-      'Lion Paw i Lysekil: kurser i meditation och mindfulness, roots tonics bryggda på örter, sjömossa och texter om ett medvetet liv.',
+      'Lion Paw i Lysekil: massage, kurser i meditation och mindfulness och texter om ett medvetet liv. Med Jonas Risp.',
   },
   nav: {
+    mind: 'Meditation',
+    massage: 'Massage',
     founder: 'Jonas',
     other: 'English',
     otherLabel: 'Switch to English',
     home: 'Lion Paw, till Zen & Mindfulness',
     menu: 'Meny',
+    close: 'Stäng',
     start: 'Till valsidan',
+    skip: 'Hoppa till innehållet',
   },
   choose: {
     title: 'Lion Paw i Lysekil: Roots & Herbs och Zen & Mindfulness',
     description:
-      'Lion Paw i Lysekil har två delar. Roots & Herbs: roots tonics, örter och sjömossa. Zen & Mindfulness: meditation, kurser och texter om ett medvetet liv.',
+      'Lion Paw i Lysekil har två delar. Roots & Herbs: roots tonics, örter och sjömossa. Zen & Mindfulness: meditation, massage och texter om ett medvetet liv.',
     go: 'Gå in',
     pause: 'Pausa filmerna',
     play: 'Spela filmerna',
@@ -132,27 +177,24 @@ const sv: Content = {
       list: ['Produkter', 'Ingredienser', 'Vår story'],
     },
     zen: {
-      lead: 'Meditation, kurser och texter om ett medvetet liv. Med Jonas Risp i Lysekil.',
-      list: ['Kurser och pass', 'Mind', 'Spirit', 'Jonas'],
+      lead: 'Meditation, massage och texter om ett medvetet liv. Med Jonas Risp i Lysekil.',
+      list: ['Meditation', 'Massage', 'Spirit', 'Jonas'],
     },
   },
   home: {
-    lead: 'Lion Paw i Lysekil: meditation, roots tonics och texter om ett medvetet liv.',
+    lead: 'Meditation, massage och texter om ett medvetet liv. Med Jonas Risp i Lysekil.',
     courseLink: 'Se kursen i meditation',
-    tiles: {
-      mind: 'Meditation, mindfulness och zenyoga',
-      body: 'Roots tonics, örter och sjömossa',
+    seeCourse: 'Se kursen',
+    seeMassage: 'Se massagen',
+    chapters: {
+      mind: 'Meditation, zenyoga och en kurs på åtta veckor',
+      body: 'Massage, från mjuk tass till djupa tag',
       spirit: 'Zen, rastafari och växtkunskap',
     },
-    intro: {
-      heading: 'Rötter, natur och ett medvetet liv',
-      statement:
-        'Lion Paw började med roots tonics, långsamt bryggda på örter. I dag är det tre delar: meditation för sinnet, örtdrycker för kroppen och tankar om hur man vill leva.',
-      text: 'Bryggtraditionen kommer från Jamaica, där roots tonics görs på rötter, bark och örter. Stillheten kommer från zen. Allt görs i liten skala i Lysekil på västkusten.',
-    },
+    massage: `Massage i ${SHORTEST.minutes} till ${LONGEST.minutes} minuter, från ${SHORTEST.kr}${NBSP}kr. Du väljer hur djupt.`,
     founder: {
-      heading: 'Jonas bakom Lion Paw',
-      text: 'Jonas Risp har följt två spår: Jamaicas örttradition och rastafarikultur, och zen. Han har utbildat sig till lärare i meditation och mindfulness hos Zenways, med Daizan Skinner Roshi som lärare.',
+      heading: 'Jonas Risp',
+      text: 'Jonas brygger roots tonics, lär ut meditation och ger massage i Lysekil. Han har följt två spår: Jamaicas örttradition och zen.',
       link: 'Läs om Jonas',
     },
   },
@@ -161,6 +203,8 @@ const sv: Content = {
     beachClose: 'Jonas sitter med korslagda ben i sanden, vänd mot vågorna',
     moon: 'Jonas sitter vid havet, med månen på den ljusa himlen',
     stream: 'En bäck som rinner över mörka stenar, med gröna blad i kanten',
+    paw: 'Ett avtryck av en lejontass i krattad sand',
+    depth: 'Krattad sand, med grunda spår till vänster som blir djupare åt höger',
     teaching: 'Jonas leder ett pass, deltagarna står på ett ben med armarna ut',
     writing: 'Jonas sitter på en röd kudde på trägolvet och skriver i ett block',
     certificate: 'Jonas tar emot sitt intyg efter lärarutbildningen',
@@ -173,6 +217,36 @@ const sv: Content = {
     text: 'Kursen heter Meditation & Mindfulness for Health and Wellbeing och kommer från Zenways, där Jonas utbildade sig till lärare. Den går över åtta veckor och är Lion Paws första kurs.',
     facts: ['Åtta veckor', 'Program från Zenways', 'Lärare: Jonas Risp'],
     action: 'Ring och anmäl intresse',
+  },
+  massage: {
+    title: 'Massage',
+    tagline: 'Från mjuk tass till djupa tag',
+    lead: `${SHORTEST.minutes} till ${LONGEST.minutes} minuter, från${NBSP}${SHORTEST.kr}${NBSP}kr. Med Jonas i Lysekil.`,
+    book: 'Ring och boka',
+    kinds: {
+      heading: 'Välj hur djupt',
+      lead: 'Fyra sorters massage. Säg till när som helst om du vill ha det lättare eller hårdare.',
+      items: [
+        { name: 'Skönhetsmassage', text: 'Ansikte, hals och hårbotten. Lätta, långsamma drag.' },
+        { name: 'Avslappnande', text: 'Hela kroppen i lugnt tempo, med mjukt tryck.' },
+        { name: 'Klassisk', text: 'Strykningar och knådning. Rygg, nacke och axlar, eller hela kroppen.' },
+        { name: 'Djupgående', text: 'Långsamt och med tyngd, för dig som vill känna trycket.' },
+      ],
+    },
+    prices: {
+      heading: 'Du betalar för tiden',
+      lead: 'Samma pris vilken massage du än väljer.',
+      minutes: (n) => `${n}${NBSP}min`,
+      currency: 'kr',
+    },
+    visit: {
+      heading: 'Först en minut stilla',
+      steps: [
+        { name: 'Landa', text: 'Du och Jonas sitter ner och andas i en minut, som i meditationen.' },
+        { name: 'Massagen', text: 'Du väljer sort och tid. Jonas börjar lätt och går djupare när du är redo.' },
+        { name: 'Ligg kvar', text: 'Du får en stund för dig själv innan du reser dig.' },
+      ],
+    },
   },
   mind: {
     lead: 'Meditation, mindfulness och rörelse i stillhet. Kurser, grupper och enskilda pass med Jonas.',
@@ -233,7 +307,7 @@ const sv: Content = {
   },
   founder: {
     title: 'Jonas Risp',
-    lead: 'Grundare av Lion Paw. Brygger roots tonics och lär ut meditation i Lysekil.',
+    lead: 'Grundare av Lion Paw. Brygger roots tonics, lär ut meditation och ger massage i Lysekil.',
     story: {
       heading: 'Två traditioner',
       paragraphs: [
@@ -260,15 +334,13 @@ const sv: Content = {
     },
   },
   contact: {
-    heading: 'Beställ eller fråga',
-    text: 'Ring Jonas om produkter och kurser. Du kan också skriva till Lion Paw på Instagram.',
-    call: `Ring ${PHONE_DISPLAY}`,
+    heading: 'Ring Jonas',
+    call: 'Ring och boka',
     instagram: 'Skriv på Instagram',
     logoAlt: 'Lion Paws logga: ett lejonhuvud och en tass bland gröna blad',
   },
   footer: {
-    tagline: 'Roots & Herbs',
-    place: 'Lysekil, Sverige',
+    place: 'Lysekil',
     credits: 'Foto och film: Lion Paw.',
     rights: 'Lion Paw Roots & Herbs',
   },
@@ -276,25 +348,31 @@ const sv: Content = {
 
 const en: Content = {
   meta: {
-    home: 'Zen & Mindfulness: meditation and courses in Lysekil | Lion Paw',
+    home: 'Zen & Mindfulness: meditation and massage in Lysekil | Lion Paw',
     mind: 'Mind: meditation and mindfulness | Lion Paw',
+    massage: `Massage in Lysekil, from ${SHORTEST.kr} SEK | Lion Paw`,
+    massageDescription: `Massage with Jonas Risp in Lysekil, Sweden: beauty massage, relaxing, classic and deep. ${SHORTEST.minutes} to ${LONGEST.minutes} minutes, from ${SHORTEST.kr} SEK.`,
     spirit: 'Spirit: Zen, Rastafari and plant knowledge | Lion Paw',
     founder: 'Jonas Risp, founder | Lion Paw',
     description:
-      'Lion Paw in Lysekil, Sweden: courses in meditation and mindfulness, roots tonics brewed with herbs, sea moss and writing on conscious living.',
+      'Lion Paw in Lysekil, Sweden: massage, courses in meditation and mindfulness and writing on conscious living. With Jonas Risp.',
   },
   nav: {
+    mind: 'Meditation',
+    massage: 'Massage',
     founder: 'Jonas',
     other: 'Svenska',
     otherLabel: 'Byt till svenska',
     home: 'Lion Paw, to Zen & Mindfulness',
     menu: 'Menu',
+    close: 'Close',
     start: 'To the first page',
+    skip: 'Skip to content',
   },
   choose: {
     title: 'Lion Paw in Lysekil: Roots & Herbs and Zen & Mindfulness',
     description:
-      'Lion Paw in Lysekil, Sweden, has two parts. Roots & Herbs: roots tonics, herbs and sea moss. Zen & Mindfulness: meditation, courses and writing on conscious living.',
+      'Lion Paw in Lysekil, Sweden, has two parts. Roots & Herbs: roots tonics, herbs and sea moss. Zen & Mindfulness: meditation, massage and writing on conscious living.',
     go: 'Enter',
     pause: 'Pause the films',
     play: 'Play the films',
@@ -303,27 +381,24 @@ const en: Content = {
       list: ['Products', 'Ingredients', 'Our story'],
     },
     zen: {
-      lead: 'Meditation, courses and writing on conscious living. With Jonas Risp in Lysekil, Sweden.',
-      list: ['Courses and sessions', 'Mind', 'Spirit', 'Jonas'],
+      lead: 'Meditation, massage and writing on conscious living. With Jonas Risp in Lysekil, Sweden.',
+      list: ['Meditation', 'Massage', 'Spirit', 'Jonas'],
     },
   },
   home: {
-    lead: 'Lion Paw in Lysekil, Sweden: meditation, roots tonics and writing on conscious living.',
+    lead: 'Meditation, massage and writing on conscious living. With Jonas Risp in Lysekil, Sweden.',
     courseLink: 'See the meditation course',
-    tiles: {
-      mind: 'Meditation, mindfulness and Zen yoga',
-      body: 'Roots tonics, herbs and sea moss',
+    seeCourse: 'See course',
+    seeMassage: 'See massage',
+    chapters: {
+      mind: 'Meditation, Zen yoga and an eight-week course',
+      body: 'Massage, from a soft paw to a deep press',
       spirit: 'Zen, Rastafari and plant knowledge',
     },
-    intro: {
-      heading: 'Roots. Nature. Conscious living.',
-      statement:
-        'Lion Paw began with roots tonics, slowly brewed with herbs. Today it has three parts: meditation for the mind, herbal drinks for the body and thoughts on how to live.',
-      text: 'The brewing tradition comes from Jamaica, where roots tonics are made from roots, bark and herbs. The stillness comes from Zen. Everything is made on a small scale in Lysekil on the Swedish west coast.',
-    },
+    massage: `Massage for ${SHORTEST.minutes} to ${LONGEST.minutes} minutes, from ${SHORTEST.kr}${NBSP}SEK. You choose how deep.`,
     founder: {
-      heading: 'Jonas behind Lion Paw',
-      text: 'Jonas Risp has followed two paths: the herbal tradition and Rastafari culture of Jamaica, and Zen. He trained as a meditation and mindfulness teacher with Zenways, under Daizan Skinner Roshi.',
+      heading: 'Jonas Risp',
+      text: 'Jonas brews roots tonics, teaches meditation and gives massage in Lysekil. He has followed two paths: the herbal tradition of Jamaica, and Zen.',
       link: 'Read about Jonas',
     },
   },
@@ -332,6 +407,8 @@ const en: Content = {
     beachClose: 'Jonas sitting cross-legged in the sand, facing the waves',
     moon: 'Jonas sitting by the sea, with the moon in the pale sky',
     stream: 'A stream running over dark rocks, with green leaves at the edge',
+    paw: 'The print of a lion’s paw in raked sand',
+    depth: 'Raked sand, with shallow lines on the left that grow deeper towards the right',
     teaching: 'Jonas leading a class, the students standing on one leg with their arms out',
     writing: 'Jonas sitting on a red cushion on the wooden floor, writing in a notebook',
     certificate: 'Jonas receiving his certificate after the teacher training',
@@ -344,6 +421,36 @@ const en: Content = {
     text: 'The course is called Meditation & Mindfulness for Health and Wellbeing and comes from Zenways, where Jonas trained as a teacher. It runs for eight weeks and is the first course at Lion Paw.',
     facts: ['Eight weeks', 'Programme from Zenways', 'Teacher: Jonas Risp'],
     action: 'Call to register your interest',
+  },
+  massage: {
+    title: 'Massage',
+    tagline: 'From a soft paw to a deep press',
+    lead: `${SHORTEST.minutes} to ${LONGEST.minutes} minutes, from${NBSP}${SHORTEST.kr}${NBSP}SEK. With Jonas in Lysekil, Sweden.`,
+    book: 'Call to book',
+    kinds: {
+      heading: 'Choose how deep',
+      lead: 'Four kinds of massage. Say so at any time if you want it lighter or firmer.',
+      items: [
+        { name: 'Beauty massage', text: 'Face, neck and scalp. Light, slow strokes.' },
+        { name: 'Relaxing', text: 'The whole body at a calm pace, with soft pressure.' },
+        { name: 'Classic', text: 'Long strokes and kneading. Back, neck and shoulders, or the whole body.' },
+        { name: 'Deep', text: 'Slow and with weight, for those who want to feel the pressure.' },
+      ],
+    },
+    prices: {
+      heading: 'You pay for the time',
+      lead: 'The same price whichever massage you choose.',
+      minutes: (n) => `${n}${NBSP}min`,
+      currency: 'SEK',
+    },
+    visit: {
+      heading: 'First, one quiet minute',
+      steps: [
+        { name: 'Arrive', text: 'You and Jonas sit down and breathe for one minute, as in the meditation.' },
+        { name: 'The massage', text: 'You choose the kind and the time. Jonas starts lightly and goes deeper when you are ready.' },
+        { name: 'Stay a while', text: 'You get a moment to yourself before you get up.' },
+      ],
+    },
   },
   mind: {
     lead: 'Meditation, mindfulness and movement in stillness. Courses, groups and individual sessions with Jonas.',
@@ -404,7 +511,7 @@ const en: Content = {
   },
   founder: {
     title: 'Jonas Risp',
-    lead: 'Founder of Lion Paw. Brews roots tonics and teaches meditation in Lysekil.',
+    lead: 'Founder of Lion Paw. Brews roots tonics, teaches meditation and gives massage in Lysekil.',
     story: {
       heading: 'Two traditions',
       paragraphs: [
@@ -431,14 +538,12 @@ const en: Content = {
     },
   },
   contact: {
-    heading: 'Order or ask',
-    text: 'Call Jonas about products and courses. You can also write to Lion Paw on Instagram.',
-    call: `Call ${PHONE_DISPLAY_INTL}`,
+    heading: 'Call Jonas',
+    call: 'Call to book',
     instagram: 'Write on Instagram',
     logoAlt: 'The Lion Paw logo: a lion’s head and a paw among green leaves',
   },
   footer: {
-    tagline: 'Roots & Herbs',
     place: 'Lysekil, Sweden',
     credits: 'Photos and film: Lion Paw.',
     rights: 'Lion Paw Roots & Herbs',
