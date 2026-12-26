@@ -192,7 +192,6 @@ p { text-wrap: pretty; }
   gap: 48px;
   padding: clamp(44px, 5.6vw, 96px) var(--m);
 }
-.split-text ul.name li + li { margin-top: 4px; }
 
 /* ---------- controls ---------- */
 
@@ -236,6 +235,7 @@ p { text-wrap: pretty; }
   align-items: center;
   gap: 16px 28px;
 }
+.call-number { font-weight: 700; white-space: nowrap; }
 
 /* ---------- pictures ---------- */
 
@@ -427,7 +427,8 @@ html:has(.menu[open]) { overflow: hidden; }
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: max(620px, min(100svh, 1100px));
+  /* Never taller than its width allows: a taller picture is wider too, and the rings would run in under the words. As it is they only touch the last letter. */
+  min-height: max(620px, min(100svh, 62.5vw, 1100px));
   padding: 110px var(--m) 72px;
   overflow: hidden;
   background: var(--sand);
@@ -456,9 +457,8 @@ html:has(.menu[open]) { overflow: hidden; }
   line-height: 1.14;
 }
 .touch .lead { max-width: 22.5em; margin-top: 14px; }
-/* On a smaller screen the paw comes closer: a shorter line keeps the words off it. */
 @media (max-width: 1279px) { .touch .lead { max-width: 19em; } }
-.touch .btn { margin-top: clamp(20px, 2.4vw, 36px); }
+.touch .actions { margin-top: clamp(20px, 2.4vw, 36px); }
 
 .price-list {
   display: grid;
@@ -547,6 +547,7 @@ html:has(.menu[open]) { overflow: hidden; }
   grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
 }
 .contact-text { padding: clamp(52px, 6.4vw, 112px) var(--m); }
+.contact-text .lead { margin-top: 12px; }
 .contact-number {
   display: block;
   width: fit-content;
@@ -597,9 +598,14 @@ html:has(.menu[open]) { overflow: hidden; }
   .contact-number--long { font-size: clamp(2.5rem, 5.8vw, 4rem); }
 }
 
+/* Held upright, the hero shows the upright cut of the film: see Film in parts.tsx. */
+@media (max-width: 1024px) and (orientation: portrait) {
+  .hero-film { --pos: 50% 50%; }
+}
+
 /* The massage page stands up: the words on smooth sand, the paw below them. */
 @media (max-width: 1099px) {
-  .touch { min-height: 0; justify-content: flex-start; padding: 116px var(--m) 540px; }
+  .touch { min-height: 0; justify-content: flex-start; padding: 116px var(--m) max(560px, 57vw); }
   .touch-sand img {
     inset: auto auto 0 50%;
     width: max(100%, 968px);
@@ -657,7 +663,14 @@ html:has(.menu[open]) { overflow: hidden; }
   .contact-number { font-size: 13.4vw; }
   .contact-number--long { font-size: 11vw; }
   .contact-logo { aspect-ratio: 10 / 11; }
+  .call-number { display: none; }
   .foot-links, .foot-small { justify-content: flex-start; }
+}
+
+/* The smallest phones: both buttons still fit on one line each. */
+@media (max-width: 359px) {
+  .hero-foot .lead { font-size: 1rem; line-height: 1.4; }
+  .hero-foot .btn { padding-inline: 6px; font-size: 0.875rem; white-space: nowrap; }
 }
 
 @media (max-width: 480px) {

@@ -1,6 +1,6 @@
 import { useLang } from '../lib/i18n'
-import { amount, PHONE_TEL, PRICES } from '../lib/content'
-import { Contact, Pic } from './parts'
+import { amount, PRICES } from '../lib/content'
+import { CallButton, Contact, Pic } from './parts'
 import { useTitle } from './util'
 
 /**
@@ -25,9 +25,7 @@ export default function Massage() {
           <h1 className="touch-title">{m.title}</h1>
           <p className="touch-tag">{m.tagline}</p>
           <p className="lead">{m.lead}</p>
-          <a className="btn" href={`tel:${PHONE_TEL}`}>
-            {m.book}
-          </a>
+          <CallButton>{m.book}</CallButton>
         </div>
       </section>
 
@@ -91,7 +89,7 @@ export default function Massage() {
         </div>
       </section>
 
-      <Contact />
+      <Contact booking />
     </>
   )
 }

@@ -97,7 +97,6 @@ export interface Content {
   course: {
     heading: string
     text: string
-    facts: string[]
     action: string
   }
   massage: {
@@ -138,7 +137,7 @@ export interface Content {
     roots: { heading: string; items: Item[] }
     photos: { heading: string; captions: [string, string, string] }
   }
-  contact: { heading: string; call: string; instagram: string; logoAlt: string }
+  contact: { heading: string; text: string; call: string; instagram: string; logoAlt: string }
   footer: { place: string; credits: string; rights: string }
 }
 
@@ -214,8 +213,7 @@ const sv: Content = {
   film: { pause: 'Pausa filmen', play: 'Spela filmen' },
   course: {
     heading: 'Åtta veckor meditation',
-    text: 'Kursen heter Meditation & Mindfulness for Health and Wellbeing och kommer från Zenways, där Jonas utbildade sig till lärare. Den går över åtta veckor och är Lion Paws första kurs.',
-    facts: ['Åtta veckor', 'Program från Zenways', 'Lärare: Jonas Risp'],
+    text: 'Lion Paws första kurs, med Jonas som lärare. Programmet kommer från Zenways, där Jonas utbildade sig.',
     action: 'Ring och anmäl intresse',
   },
   massage: {
@@ -230,7 +228,7 @@ const sv: Content = {
         { name: 'Skönhetsmassage', text: 'Ansikte, hals och hårbotten. Lätta, långsamma drag.' },
         { name: 'Avslappnande', text: 'Hela kroppen i lugnt tempo, med mjukt tryck.' },
         { name: 'Klassisk', text: 'Strykningar och knådning. Rygg, nacke och axlar, eller hela kroppen.' },
-        { name: 'Djupgående', text: 'Långsamt och med tyngd, för dig som vill känna trycket.' },
+        { name: 'Djupgående', text: 'Långsamma tag med fast tryck.' },
       ],
     },
     prices: {
@@ -243,7 +241,7 @@ const sv: Content = {
       heading: 'Först en minut stilla',
       steps: [
         { name: 'Landa', text: 'Du och Jonas sitter ner och andas i en minut, som i meditationen.' },
-        { name: 'Massagen', text: 'Du väljer sort och tid. Jonas börjar lätt och går djupare när du är redo.' },
+        { name: 'Massagen', text: 'Du väljer sort och tid. Jonas frågar hur trycket känns och ändrar när du säger till.' },
         { name: 'Ligg kvar', text: 'Du får en stund för dig själv innan du reser dig.' },
       ],
     },
@@ -335,13 +333,14 @@ const sv: Content = {
   },
   contact: {
     heading: 'Ring Jonas',
-    call: 'Ring och boka',
+    text: 'Om massage, kurser och pass.',
+    call: 'Ring',
     instagram: 'Skriv på Instagram',
     logoAlt: 'Lion Paws logga: ett lejonhuvud och en tass bland gröna blad',
   },
   footer: {
     place: 'Lysekil',
-    credits: 'Foto och film: Lion Paw.',
+    credits: 'Foto och film: Lion Paw. Sandbilderna är gjorda i dator.',
     rights: 'Lion Paw Roots & Herbs',
   },
 }
@@ -392,7 +391,7 @@ const en: Content = {
     seeMassage: 'See massage',
     chapters: {
       mind: 'Meditation, Zen yoga and an eight-week course',
-      body: 'Massage, from a soft paw to a deep press',
+      body: 'Massage, from a soft paw to a firm hand',
       spirit: 'Zen, Rastafari and plant knowledge',
     },
     massage: `Massage for ${SHORTEST.minutes} to ${LONGEST.minutes} minutes, from ${SHORTEST.kr}${NBSP}SEK. You choose how deep.`,
@@ -418,13 +417,12 @@ const en: Content = {
   film: { pause: 'Pause the film', play: 'Play the film' },
   course: {
     heading: 'Eight weeks of meditation',
-    text: 'The course is called Meditation & Mindfulness for Health and Wellbeing and comes from Zenways, where Jonas trained as a teacher. It runs for eight weeks and is the first course at Lion Paw.',
-    facts: ['Eight weeks', 'Programme from Zenways', 'Teacher: Jonas Risp'],
+    text: 'The first course at Lion Paw, with Jonas as the teacher. The programme comes from Zenways, where Jonas trained.',
     action: 'Call to register your interest',
   },
   massage: {
     title: 'Massage',
-    tagline: 'From a soft paw to a deep press',
+    tagline: 'From a soft paw to a firm hand',
     lead: `${SHORTEST.minutes} to ${LONGEST.minutes} minutes, from${NBSP}${SHORTEST.kr}${NBSP}SEK. With Jonas in Lysekil, Sweden.`,
     book: 'Call to book',
     kinds: {
@@ -434,7 +432,7 @@ const en: Content = {
         { name: 'Beauty massage', text: 'Face, neck and scalp. Light, slow strokes.' },
         { name: 'Relaxing', text: 'The whole body at a calm pace, with soft pressure.' },
         { name: 'Classic', text: 'Long strokes and kneading. Back, neck and shoulders, or the whole body.' },
-        { name: 'Deep', text: 'Slow and with weight, for those who want to feel the pressure.' },
+        { name: 'Deep', text: 'Slow strokes with firm pressure.' },
       ],
     },
     prices: {
@@ -447,7 +445,7 @@ const en: Content = {
       heading: 'First, one quiet minute',
       steps: [
         { name: 'Arrive', text: 'You and Jonas sit down and breathe for one minute, as in the meditation.' },
-        { name: 'The massage', text: 'You choose the kind and the time. Jonas starts lightly and goes deeper when you are ready.' },
+        { name: 'The massage', text: 'You choose the kind and the time. Jonas asks how the pressure feels and adjusts when you say so.' },
         { name: 'Stay a while', text: 'You get a moment to yourself before you get up.' },
       ],
     },
@@ -539,13 +537,14 @@ const en: Content = {
   },
   contact: {
     heading: 'Call Jonas',
-    call: 'Call to book',
+    text: 'About massage, courses and sessions.',
+    call: 'Call',
     instagram: 'Write on Instagram',
     logoAlt: 'The Lion Paw logo: a lion’s head and a paw among green leaves',
   },
   footer: {
     place: 'Lysekil, Sweden',
-    credits: 'Photos and film: Lion Paw.',
+    credits: 'Photos and film: Lion Paw. The sand is computer-made.',
     rights: 'Lion Paw Roots & Herbs',
   },
 }

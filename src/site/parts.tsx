@@ -34,13 +34,13 @@ interface FilmProps {
   poster: string
   label: string
   className?: string
-  /** An upright cut of the same film, for a phone held upright. */
+  /** An upright cut of the same film, for a phone or tablet held upright. */
   tall?: { src: string; poster: string }
   /** Which part of the film to keep in view when the frame crops it, as in object-position. */
   pos?: string
 }
 
-const UPRIGHT = '(max-width: 719px) and (orientation: portrait)'
+const UPRIGHT = '(max-width: 1024px) and (orientation: portrait)'
 
 /** True when the visitor has asked for less motion or to save data: films then wait for a press. */
 function holdsStill() {
@@ -125,6 +125,22 @@ export function Rows({ items }: { items: Item[] }) {
   )
 }
 
+/**
+ * A button that calls Jonas. On a computer, where such a button often does nothing,
+ * the number stands beside it.
+ */
+export function CallButton({ children }: { children: ReactNode }) {
+  const { lang } = useLang()
+  return (
+    <div className="actions call">
+      <a className="btn" href={`tel:${PHONE_TEL}`}>
+        {children}
+      </a>
+      <span className="call-number">{lang === 'en' ? PHONE_DISPLAY_INTL : PHONE_DISPLAY}</span>
+    </div>
+  )
+}
+
 /** The eight-week course, beside a photograph of a class. */
 export function Course({ tone = 'gold' }: { tone?: 'gold' | '' }) {
   const { t } = useLang()
@@ -138,23 +154,14 @@ export function Course({ tone = 'gold' }: { tone?: 'gold' | '' }) {
           </h2>
           <p className="lead">{t.course.text}</p>
         </div>
-        <ul className="name">
-          {t.course.facts.map((f) => (
-            <li key={f}>{f}</li>
-          ))}
-        </ul>
-        <div className="actions">
-          <a className="btn" href={`tel:${PHONE_TEL}`}>
-            {t.course.action}
-          </a>
-        </div>
+        <CallButton>{t.course.action}</CallButton>
       </div>
     </section>
   )
 }
 
-/** The close of every page: the number in large type, beside the painted logo. */
-export function Contact() {
+/** The close of every page: the number in large type, beside the painted logo. The massage page asks for a booking. */
+export function Contact({ booking = false }: { booking?: boolean }) {
   const { t, lang } = useLang()
   const abroad = lang === 'en'
   return (
@@ -163,12 +170,13 @@ export function Contact() {
         <h2 id="contact-h" className="head">
           {t.contact.heading}
         </h2>
+        {!booking && <p className="lead">{t.contact.text}</p>}
         <a className={`contact-number ${abroad ? 'contact-number--long' : ''}`} href={`tel:${PHONE_TEL}`}>
           {abroad ? PHONE_DISPLAY_INTL : PHONE_DISPLAY}
         </a>
         <div className="actions">
           <a className="btn btn--paper" href={`tel:${PHONE_TEL}`}>
-            {t.contact.call}
+            {booking ? t.massage.book : t.contact.call}
           </a>
           <a className="link" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
             {t.contact.instagram}

@@ -46,7 +46,7 @@ export default function Home() {
               <span className="stripe-name">{c.name}</span>
               <span className="lead">{t.home.chapters[c.id]}</span>
               <span className="pic">
-                <img src={c.src} alt="" decoding="async" style={{ objectPosition: c.pos }} />
+                <img src={c.src} alt="" loading="lazy" decoding="async" style={{ objectPosition: c.pos }} />
               </span>
             </Link>
           </li>
