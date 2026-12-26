@@ -105,7 +105,7 @@ export interface Content {
     lead: string
     book: string
     /** From the lightest to the deepest: the sand above them follows the same order. */
-    kinds: { heading: string; lead: string; items: [Item, Item, Item, Item] }
+    kinds: { heading: string; lead: string; items: [Item, Item, Item] }
     prices: { heading: string; lead: string; minutes: (n: number) => string; currency: string }
     visit: { heading: string; steps: Item[] }
   }
@@ -146,7 +146,7 @@ const sv: Content = {
     home: 'Zen & Mindfulness: meditation och massage i Lysekil | Lion Paw',
     mind: 'Mind: meditation och mindfulness | Lion Paw',
     massage: `Massage i Lysekil, från ${SHORTEST.kr} kr | Lion Paw`,
-    massageDescription: `Massage med Jonas Risp i Lysekil: skönhetsmassage, avslappnande, klassisk och djupgående. ${SHORTEST.minutes} till ${LONGEST.minutes} minuter, från ${SHORTEST.kr} kr.`,
+    massageDescription: `Avslappnande, klassisk och djupgående massage med Jonas Risp i Lysekil. ${SHORTEST.minutes} till ${LONGEST.minutes} minuter, från ${SHORTEST.kr} kr.`,
     spirit: 'Spirit: zen, rastafari och växtkunskap | Lion Paw',
     founder: 'Jonas Risp, grundare | Lion Paw',
     description:
@@ -223,9 +223,8 @@ const sv: Content = {
     book: 'Ring och boka',
     kinds: {
       heading: 'Välj hur djupt',
-      lead: 'Fyra sorters massage. Säg till när som helst om du vill ha det lättare eller hårdare.',
+      lead: 'Tre sorters massage. Säg till när som helst om du vill ha det lättare eller hårdare.',
       items: [
-        { name: 'Skönhetsmassage', text: 'Ansikte, hals och hårbotten. Lätta, långsamma drag.' },
         { name: 'Avslappnande', text: 'Hela kroppen i lugnt tempo, med mjukt tryck.' },
         { name: 'Klassisk', text: 'Strykningar och knådning. Rygg, nacke och axlar, eller hela kroppen.' },
         { name: 'Djupgående', text: 'Långsamma tag med fast tryck.' },
@@ -350,7 +349,7 @@ const en: Content = {
     home: 'Zen & Mindfulness: meditation and massage in Lysekil | Lion Paw',
     mind: 'Mind: meditation and mindfulness | Lion Paw',
     massage: `Massage in Lysekil, from ${SHORTEST.kr} SEK | Lion Paw`,
-    massageDescription: `Massage with Jonas Risp in Lysekil, Sweden: beauty massage, relaxing, classic and deep. ${SHORTEST.minutes} to ${LONGEST.minutes} minutes, from ${SHORTEST.kr} SEK.`,
+    massageDescription: `Relaxing, classic and deep massage with Jonas Risp in Lysekil, Sweden. ${SHORTEST.minutes} to ${LONGEST.minutes} minutes, from ${SHORTEST.kr} SEK.`,
     spirit: 'Spirit: Zen, Rastafari and plant knowledge | Lion Paw',
     founder: 'Jonas Risp, founder | Lion Paw',
     description:
@@ -427,9 +426,8 @@ const en: Content = {
     book: 'Call to book',
     kinds: {
       heading: 'Choose how deep',
-      lead: 'Four kinds of massage. Say so at any time if you want it lighter or firmer.',
+      lead: 'Three kinds of massage. Say so at any time if you want it lighter or firmer.',
       items: [
-        { name: 'Beauty massage', text: 'Face, neck and scalp. Light, slow strokes.' },
         { name: 'Relaxing', text: 'The whole body at a calm pace, with soft pressure.' },
         { name: 'Classic', text: 'Long strokes and kneading. Back, neck and shoulders, or the whole body.' },
         { name: 'Deep', text: 'Slow strokes with firm pressure.' },
