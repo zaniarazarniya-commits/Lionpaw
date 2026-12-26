@@ -415,7 +415,7 @@ html:has(.menu[open]) { overflow: hidden; }
 .depth { height: clamp(220px, 27.8vw, 480px); margin: clamp(32px, 4vw, 60px) calc(var(--m) * -1) 0; }
 .kinds {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 32px;
   padding-top: clamp(20px, 2vw, 32px);
 }
@@ -592,7 +592,6 @@ html:has(.menu[open]) { overflow: hidden; }
   .bar-links { display: none; }
   .menu-open { display: block; min-height: 48px; }
   .hero-film { --pos: 62% 50%; }
-  .kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .contact { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
   .contact-number { font-size: clamp(3rem, 7.4vw, 5rem); }
   .contact-number--long { font-size: clamp(2.5rem, 5.8vw, 4rem); }

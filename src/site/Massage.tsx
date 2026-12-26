@@ -5,7 +5,7 @@ import { useTitle } from './util'
 
 /**
  * Massage with Jonas. The sand carries the page: a lion's paw in raked sand, and lines
- * that go from shallow to deep, in the same order as the four kinds of massage.
+ * that go from shallow to deep, in the same order as the three kinds of massage.
  * The pictures of the sand are made by scripts/sand/render.cjs.
  */
 export default function Massage() {
@@ -43,7 +43,7 @@ export default function Massage() {
           {m.kinds.items.map((kind, n) => (
             <li key={kind.name}>
               <div className="pic">
-                <img src={`/media/sand/djup-${n + 1}.webp`} alt="" width={960} height={225} loading="lazy" decoding="async" />
+                <img src={`/media/sand/spar-${n + 1}.webp`} alt="" width={960} height={225} loading="lazy" decoding="async" />
               </div>
               <h3 className="name">{kind.name}</h3>
               <p>{kind.text}</p>

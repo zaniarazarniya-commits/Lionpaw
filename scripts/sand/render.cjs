@@ -23,10 +23,9 @@ const PICTURES = {
   'djup': [1920, 440, 1, 0.5, { spacing: 28, depth: [0.45, 9.5] }],
   'djup-telefon': [430, 230, 1.8, 0.45, { spacing: 18, depth: [0.4, 8] }],
   // One strip for each kind of massage, for a phone.
-  'djup-1': [640, 150, 1.5, 0.45, { spacing: 18, depth: [0.65, 0.65], seed: 2 }],
-  'djup-2': [640, 150, 1.5, 0.45, { spacing: 18, depth: [1.9, 1.9], seed: 3 }],
-  'djup-3': [640, 150, 1.5, 0.45, { spacing: 18, depth: [3.6, 3.6], seed: 4 }],
-  'djup-4': [640, 150, 1.5, 0.45, { spacing: 18, depth: [6.5, 6.5], seed: 5 }],
+  'spar-1': [640, 150, 1.5, 0.45, { spacing: 18, depth: [0.65, 0.65], seed: 2 }],
+  'spar-2': [640, 150, 1.5, 0.45, { spacing: 18, depth: [3.6, 3.6], seed: 4 }],
+  'spar-3': [640, 150, 1.5, 0.45, { spacing: 18, depth: [6.5, 6.5], seed: 5 }],
 }
 
 ;(async () => {
